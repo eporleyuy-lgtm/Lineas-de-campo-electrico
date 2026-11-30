@@ -289,9 +289,13 @@
         <label for="student-input">Nombre y Apellido (o N.º de lista)</label>
         <input type="text" id="student-input" placeholder="Ej. N.º 14 - Ana Pérez" maxlength="50" />
       </div>
+      <div style="grid-column: 1 / -1;">
+        <label for="email-input">Correo electrónico de Google Classroom (obligatorio para cargar tu nota)</label>
+        <input type="email" id="email-input" placeholder="ejemplo@gmail.com o tu correo educativo" required />
+      </div>
     </div>
 
-    <p id="start-error" style="color: var(--err); font-size: 0.9rem; display:none;">Por favor, selecciona tu grupo e ingresa tu identificación antes de comenzar.</p>
+    <p id="start-error" style="color: var(--err); font-size: 0.9rem; display:none;">Por favor, completa tu grupo, nombre y el correo electrónico con el que entras a Classroom.</p>
     <button class="btn" onclick="startGame()">Comenzar Evaluación</button>
   </section>
 
@@ -338,7 +342,7 @@
       </div>
     </div>
 
-    <div id="send-status" class="formula-bar">Guardando resultados en la planilla del profesor...</div>
+    <div id="send-status" class="formula-bar">Guardando resultados en la planilla y en Classroom...</div>
 
     <h3 style="margin-top:24px; color:var(--primary);">📋 Revisión detallada de los 10 problemas</h3>
     <div class="review-list" id="review-list"></div>
@@ -350,9 +354,6 @@
 </div>
 
 <script>
-  // =========================================================================
-  // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT
-  // =========================================================================
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylGlfJ44G9HIcyoSG8a1fCl-6j3UMSuT79Cjzj6Bz3jizm_MdYd4SnAfLqqsPUnQQXbA/exec";
 
   const QUESTIONS = [
@@ -509,13 +510,15 @@
   let timerInterval = null;
   let studentGroup = "";
   let studentName = "";
+  let studentEmail = "";
 
   function startGame() {
     studentGroup = document.getElementById("group-select").value.trim();
     studentName = document.getElementById("student-input").value.trim();
+    studentEmail = document.getElementById("email-input").value.trim();
     const errEl = document.getElementById("start-error");
 
-    if (!studentGroup || !studentName) {
+    if (!studentGroup || !studentName || !studentEmail.includes("@")) {
       errEl.style.display = "block";
       return;
     }
@@ -647,14 +650,13 @@
       reviewContainer.appendChild(item);
     });
 
-    // 10 problemas x 10 puntos = 100 puntos exactos
     const finalScore = correctCount * 10;
 
     document.getElementById("screen-game").classList.remove("active");
     document.getElementById("screen-end").classList.add("active");
     document.getElementById("hud").style.display = "none";
 
-    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante: ${studentName} | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s`;
+    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante: ${studentName} (${studentEmail}) | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s`;
     document.getElementById("res-score").textContent = finalScore;
     document.getElementById("res-err1").textContent = errorsByBlock[1];
     document.getElementById("res-err2").textContent = errorsByBlock[2];
@@ -673,6 +675,7 @@
     const payload = {
       grupo: studentGroup,
       estudiante: studentName,
+      email: studentEmail,
       puntaje: finalScore,
       errores_n1: errorsByBlock[1],
       errores_n2: errorsByBlock[2],
@@ -687,7 +690,7 @@
       body: JSON.stringify(payload)
     })
     .then(() => {
-      statusEl.innerHTML = "✅ <strong>¡Resultados enviados!</strong> Tu docente ya recibió tu puntaje sobre 100 y el desglose por bloque.";
+      statusEl.innerHTML = "✅ <strong>¡Resultados enviados!</strong> Tu puntaje sobre 100 se registró en la planilla y en Google Classroom.";
     })
     .catch(() => {
       statusEl.innerHTML = "❌ Hubo un problema de conexión al enviar. Haz una captura de esta pantalla para mostrarle al docente.";
@@ -739,7 +742,6 @@
     }
   }
 
-  // 1. Campo uniforme con carga negativa
   function drawUniformFieldWithCharge(ctx, dir, label, sym) {
     for (let y = 40; y <= 190; y += 37) {
       drawArrow(ctx, 120, y, 620, y, "rgba(56, 189, 248, 0.35)", 2);
@@ -750,7 +752,6 @@
     drawCharge(ctx, 370, 115, label, sym, 24);
   }
 
-  // 2. Comparación de cargas de prueba
   function drawTestChargeComparison(ctx) {
     drawCharge(ctx, 180, 115, "+Q (Fuente)", "+", 26);
     ctx.strokeStyle = "#64748b";
@@ -774,7 +775,6 @@
     ctx.fillText("Caso 1: q₀ = +2 μC  →  Caso 2: q₀' = +6 μC", 500, 152);
   }
 
-  // 3. Carga radial negativa y puntos A y B
   function drawRadialNegative(ctx) {
     const cx = 190, cy = 115;
     drawCharge(ctx, cx, cy, "−Q", "−", 24);
@@ -784,7 +784,6 @@
     ctx.lineTo(620, cy);
     ctx.stroke();
 
-    // Punto A (d) y B (2d)
     ctx.fillStyle = "#fbbf24";
     ctx.beginPath(); ctx.arc(370, cy, 6, 0, Math.PI * 2); ctx.fill();
     ctx.fillText("A (r = d)", 370, cy - 16);
@@ -793,10 +792,8 @@
     ctx.fillText("B (r = 2d)", 550, cy - 16);
   }
 
-  // 4. Dipolo asimétrico (12 líneas salen de A, 6 llegan a B)
   function drawDipoleAsymmetric(ctx) {
     const ax = 240, bx = 500, cy = 115;
-    // Líneas curvas entre A y B
     const curves = [-75, -45, -20, 20, 45, 75];
     curves.forEach(offset => {
       ctx.strokeStyle = "#38bdf8";
@@ -805,13 +802,11 @@
       ctx.moveTo(ax, cy);
       ctx.quadraticCurveTo((ax + bx) / 2, cy + offset * 1.4, bx, cy);
       ctx.stroke();
-      // Flecha en el centro
       const midX = (ax + bx) / 2;
       const midY = cy + offset * 0.7;
       drawArrow(ctx, midX - 6, midY, midX + 6, midY, "#38bdf8", 2);
     });
 
-    // Líneas extra que salen de A hacia el infinito (6 líneas)
     const freeAngles = [Math.PI * 0.65, Math.PI * 0.85, Math.PI, -Math.PI * 0.85, -Math.PI * 0.65, Math.PI * 0.5];
     freeAngles.forEach(ang => {
       const ex = ax + Math.cos(ang) * 105;
@@ -823,7 +818,6 @@
     drawCharge(ctx, bx, cy, "Carga B", "−", 22);
   }
 
-  // 5. Líneas convergentes (densidad de campo)
   function drawConvergingLines(ctx) {
     const yOffsets = [-60, -30, 0, 30, 60];
     yOffsets.forEach(off => {
@@ -850,7 +844,6 @@
     });
   }
 
-  // 6. Tangente a línea curva
   function drawCurvedTangent(ctx) {
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 3;
@@ -861,7 +854,6 @@
     drawArrow(ctx, 250, 122, 265, 114, "#38bdf8", 2.5);
     drawArrow(ctx, 480, 114, 495, 122, "#38bdf8", 2.5);
 
-    // Punto M en la cima (370, 105)
     const mx = 370, my = 105;
     ctx.fillStyle = "#fbbf24";
     ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2); ctx.fill();
@@ -869,21 +861,19 @@
     ctx.font = "bold 15px sans-serif";
     ctx.fillText("M", mx, my - 15);
 
-    // 4 flechas candidatas
-    drawArrow(ctx, mx, my, mx + 75, my, "#22c55e", 2.5);       // A: tangente derecha
+    drawArrow(ctx, mx, my, mx + 75, my, "#22c55e", 2.5);
     ctx.fillStyle = "#22c55e"; ctx.fillText("A", mx + 86, my + 4);
 
-    drawArrow(ctx, mx, my, mx, my + 65, "#f59e0b", 2.5);       // B: normal abajo
+    drawArrow(ctx, mx, my, mx, my + 65, "#f59e0b", 2.5);
     ctx.fillStyle = "#f59e0b"; ctx.fillText("B", mx, my + 80);
 
-    drawArrow(ctx, mx, my, mx - 75, my, "#f43f5e", 2.5);       // C: tangente izquierda
+    drawArrow(ctx, mx, my, mx - 75, my, "#f43f5e", 2.5);
     ctx.fillStyle = "#f43f5e"; ctx.fillText("C", mx - 88, my + 4);
 
-    drawArrow(ctx, mx, my, mx + 45, my - 55, "#a855f7", 2.5);  // D: oblicua arriba
+    drawArrow(ctx, mx, my, mx + 45, my - 55, "#a855f7", 2.5);
     ctx.fillStyle = "#a855f7"; ctx.fillText("D", mx + 55, my - 60);
   }
 
-  // 7. Cruce imposible
   function drawCrossingImpossible(ctx) {
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 2.5;
@@ -898,7 +888,6 @@
     ctx.fillText("Punto P (¿E₁ o E₂?)", 370, 32);
   }
 
-  // 8. Dos cargas positivas iguales y punto medio M
   function drawTwoEqualPosMidpoint(ctx) {
     drawCharge(ctx, 200, 115, "+Q", "+", 24);
     drawCharge(ctx, 540, 115, "+Q", "+", 24);
@@ -917,9 +906,7 @@
     ctx.fillText("d", 455, 134);
   }
 
-  // 9. Placas paralelas (campo uniforme)
   function drawParallelPlates(ctx) {
-    // Placa izquierda (+) y derecha (-)
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(180, 30, 14, 170);
     ctx.fillStyle = "#3b82f6";
@@ -931,7 +918,6 @@
     drawCharge(ctx, 320, 116, "+q", "+", 16);
   }
 
-  // 10. Triángulo equilátero con dipolo en la base
   function drawEquilateralDipole(ctx) {
     const px = 370, py = 45;
     const lx = 260, ly = 180;
