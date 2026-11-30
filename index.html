@@ -31,7 +31,7 @@
     }
     .app {
       width: 100%;
-      max-width: 850px;
+      max-width: 860px;
       background: var(--card);
       border-radius: 16px;
       padding: 24px;
@@ -89,12 +89,15 @@
       background: var(--primary);
       color: #0f172a;
       border: none;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
       cursor: pointer;
       transition: transform 0.1s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .btn:hover { background: #7dd3fc; }
     .btn:active { transform: scale(0.98); }
@@ -108,6 +111,11 @@
       color: #052e16;
     }
     .btn-finish:hover { background: #4ade80; }
+    .btn-export {
+      background: #f59e0b;
+      color: #1e1b4b;
+    }
+    .btn-export:hover { background: #fbbf24; }
 
     .canvas-box {
       background: #0b1120;
@@ -196,17 +204,30 @@
     .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
     .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
 
+    .export-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 12px;
+      border: 1px solid var(--card-light);
+      align-items: center;
+    }
+
     .review-list {
-      margin-top: 24px;
+      margin-top: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
     .review-item {
       background: var(--bg);
       border-radius: 12px;
       padding: 16px;
       border-left: 5px solid var(--card-light);
+      break-inside: avoid;
     }
     .review-item.ok { border-left-color: var(--ok); }
     .review-item.err { border-left-color: var(--err); }
@@ -217,7 +238,23 @@
       margin-bottom: 8px;
       font-size: 0.95rem;
     }
-    .review-q { font-size: 0.95rem; margin-bottom: 10px; color: #e2e8f0; }
+    .review-body {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-top: 10px;
+    }
+    @media (max-width: 650px) { .review-body { grid-template-columns: 1fr; } }
+    .review-thumb {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid var(--card-light);
+      border-radius: 8px;
+      padding: 4px;
+      display: block;
+    }
+    .review-q { font-size: 0.95rem; margin-bottom: 8px; color: #e2e8f0; line-height: 1.45; }
     .review-ans { font-size: 0.9rem; margin: 4px 0; }
     .review-exp {
       margin-top: 8px;
@@ -242,6 +279,19 @@
       width: 0%;
       transition: width 0.3s ease;
     }
+
+    /* ESTILOS OPTIMIZADOS PARA GUARDAR COMO PDF / IMPRIMIR */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; padding: 0; }
+      .app { box-shadow: none !important; border: none !important; background: #ffffff !important; max-width: 100%; padding: 0; }
+      .no-print, .export-bar { display: none !important; }
+      h1, h2, h3 { color: #0369a1 !important; }
+      .subtitle, #end-student-info, .stat-lbl, .review-exp { color: #334155 !important; }
+      .stat-card, .review-item { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+      .review-q { color: #0f172a !important; }
+      .formula-bar { background: #f1f5f9 !important; color: #0f172a !important; border-left-color: #0284c7 !important; }
+      .review-thumb { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   </style>
 </head>
 <body>
@@ -252,14 +302,14 @@
       <h1>🧭 Campo Eléctrico y Líneas de Campo</h1>
       <p class="subtitle">Física — Bachillerato | Análisis cualitativo, superposición y geometría de campo</p>
     </div>
-    <div class="hud" id="hud" style="display:none;">
+    <div class="hud no-print" id="hud" style="display:none;">
       <span class="badge" id="hud-block">Bloque 1/3</span>
       <span class="badge" id="hud-answered">Respondidas: 0/10</span>
       <span class="badge" id="hud-time">00:00</span>
     </div>
   </header>
 
-  <div class="progress-wrap" id="progress-wrap" style="display:none;">
+  <div class="progress-wrap no-print" id="progress-wrap" style="display:none;">
     <div class="progress-fill" id="progress-fill"></div>
   </div>
 
@@ -344,20 +394,21 @@
 
     <div id="send-status" class="formula-bar">Guardando resultados en la planilla y en Classroom...</div>
 
+    <div class="export-bar no-print">
+      <button class="btn btn-export" onclick="downloadResultPNG()">🖼️ Descargar Comprobante (PNG)</button>
+      <button class="btn" onclick="window.print()">📄 Guardar como PDF / Imprimir</button>
+      <button class="btn btn-secondary" onclick="location.reload()">🔄 Volver a realizar</button>
+    </div>
+
     <h3 style="margin-top:24px; color:var(--primary);">📋 Revisión detallada de los 10 problemas</h3>
     <div class="review-list" id="review-list"></div>
-
-    <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
-      <button class="btn btn-secondary" onclick="location.reload()">Volver a realizar la actividad</button>
-    </div>
   </section>
 </div>
 
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylGlfJ44G9HIcyoSG8a1fCl-6j3UMSuT79Cjzj6Bz3jizm_MdYd4SnAfLqqsPUnQQXbA/exec";
 
-  const QUESTIONS = [
-    // BLOQUE 1: NATURALEZA VECTORIAL DEL CAMPO Y CARGAS DE PRUEBA (3 problemas)
+  const BASE_QUESTIONS = [
     {
       block: 1,
       blockName: "Bloque 1: Vector Campo Eléctrico y Cargas de Prueba",
@@ -400,8 +451,6 @@
       correct: 0,
       hint: "Toda carga negativa genera un campo radial entrante (hacia la carga). Como E ∝ 1/r², al duplicar la distancia (2d) la intensidad se reduce a 1/2² = 1/4."
     },
-
-    // BLOQUE 2: INTERPRETACIÓN DE LÍNEAS DE CAMPO (4 problemas)
     {
       block: 2,
       blockName: "Bloque 2: Geometría y Propiedades de las Líneas de Campo",
@@ -458,8 +507,6 @@
       correct: 0,
       hint: "En cada punto P del espacio existe un único vector campo eléctrico neto E (resultante de la suma vectorial). Si dos líneas se cruzaran, habría dos tangentes distintas en P, implicando dos fuerzas netas diferentes sobre una misma carga."
     },
-
-    // BLOQUE 3: SUPERPOSICIÓN Y CONFIGURACIONES CLÁSICAS (3 problemas)
     {
       block: 3,
       blockName: "Bloque 3: Principio de Superposición y Simetría",
@@ -504,13 +551,36 @@
     }
   ];
 
+  let QUESTIONS = [];
   let currentIdx = 0;
-  let userAnswers = new Array(QUESTIONS.length).fill(null);
+  let userAnswers = [];
   let startTime = null;
   let timerInterval = null;
   let studentGroup = "";
   let studentName = "";
   let studentEmail = "";
+  let lastResultData = null;
+
+  // Baraja aleatoriamente las opciones de cada pregunta (Fisher-Yates)
+  function prepareShuffledQuestions() {
+    QUESTIONS = BASE_QUESTIONS.map(q => {
+      const indexedOptions = q.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === q.correct
+      }));
+      for (let i = indexedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+      }
+      const newCorrectIdx = indexedOptions.findIndex(item => item.isCorrect);
+      return {
+        ...q,
+        options: indexedOptions.map(item => item.text),
+        correct: newCorrectIdx
+      };
+    });
+    userAnswers = new Array(QUESTIONS.length).fill(null);
+  }
 
   function startGame() {
     studentGroup = document.getElementById("group-select").value.trim();
@@ -523,6 +593,8 @@
       return;
     }
     errEl.style.display = "none";
+
+    prepareShuffledQuestions();
 
     document.getElementById("screen-start").classList.remove("active");
     document.getElementById("screen-game").classList.add("active");
@@ -614,6 +686,18 @@
     finishGame();
   }
 
+  // Genera una imagen PNG (DataURL) de cada diagrama para la miniatura
+  function renderThumbnailDataURL(drawFn) {
+    const offCanvas = document.createElement("canvas");
+    offCanvas.width = 740;
+    offCanvas.height = 230;
+    const offCtx = offCanvas.getContext("2d");
+    offCtx.fillStyle = "#0b1120";
+    offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+    drawFn(offCtx);
+    return offCanvas.toDataURL("image/png");
+  }
+
   function finishGame() {
     clearInterval(timerInterval);
     const totalSeconds = Math.floor((Date.now() - startTime) / 1000);
@@ -622,18 +706,27 @@
     let errorsByBlock = { 1: 0, 2: 0, 3: 0 };
     const reviewContainer = document.getElementById("review-list");
     reviewContainer.innerHTML = "";
+    const itemSummaries = [];
 
     QUESTIONS.forEach((q, idx) => {
       const ans = userAnswers[idx];
       const isCorrect = (ans === q.correct);
       const userText = (ans !== null) ? q.options[ans] : "Sin responder";
       const correctText = q.options[q.correct];
+      const thumbURL = renderThumbnailDataURL(q.draw);
 
       if (isCorrect) {
         correctCount++;
       } else {
         errorsByBlock[q.block]++;
       }
+
+      itemSummaries.push({
+        num: idx + 1,
+        ok: isCorrect,
+        userText,
+        correctText
+      });
 
       const item = document.createElement("div");
       item.className = `review-item ${isCorrect ? "ok" : "err"}`;
@@ -642,27 +735,126 @@
           <span>Problema ${idx + 1} (${q.blockName})</span>
           <span style="color:${isCorrect ? "var(--ok)" : "var(--err)"}">${isCorrect ? "✓ Correcto (+10 pts)" : "✕ Incorrecto (0 pts)"}</span>
         </div>
-        <div class="review-q">${q.text}</div>
-        <div class="review-ans"><strong>Tu respuesta:</strong> ${userText}</div>
-        ${!isCorrect ? `<div class="review-ans" style="color:var(--ok);"><strong>Respuesta correcta:</strong> ${correctText}</div>` : ""}
-        <div class="review-exp"><strong>Análisis físico:</strong> ${q.hint}</div>
+        <div class="review-body">
+          <img src="${thumbURL}" alt="Esquema Problema ${idx + 1}" class="review-thumb" />
+          <div>
+            <div class="review-q">${q.text}</div>
+            <div class="review-ans"><strong>Tu respuesta:</strong> ${userText}</div>
+            ${!isCorrect ? `<div class="review-ans" style="color:var(--ok);"><strong>Respuesta correcta:</strong> ${correctText}</div>` : ""}
+            <div class="review-exp"><strong>Análisis físico:</strong> ${q.hint}</div>
+          </div>
+        </div>
       `;
       reviewContainer.appendChild(item);
     });
 
     const finalScore = correctCount * 10;
+    const fechaStr = new Date().toLocaleString("es-UY");
+
+    lastResultData = {
+      group: studentGroup,
+      name: studentName,
+      email: studentEmail,
+      score: finalScore,
+      correctCount,
+      errorsByBlock,
+      totalSeconds,
+      fechaStr,
+      itemSummaries
+    };
 
     document.getElementById("screen-game").classList.remove("active");
     document.getElementById("screen-end").classList.add("active");
     document.getElementById("hud").style.display = "none";
+    document.getElementById("progress-wrap").style.display = "none";
 
-    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante: ${studentName} (${studentEmail}) | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s`;
+    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante: ${studentName} (${studentEmail}) | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s | Fecha: ${fechaStr}`;
     document.getElementById("res-score").textContent = finalScore;
     document.getElementById("res-err1").textContent = errorsByBlock[1];
     document.getElementById("res-err2").textContent = errorsByBlock[2];
     document.getElementById("res-err3").textContent = errorsByBlock[3];
 
     sendResultsToSheets(finalScore, errorsByBlock, totalSeconds);
+  }
+
+  // Genera y descarga un comprobante PNG nítido con el resumen de la evaluación
+  function downloadResultPNG() {
+    if (!lastResultData) return;
+    const d = lastResultData;
+    const c = document.createElement("canvas");
+    c.width = 920;
+    c.height = 760;
+    const ctx = c.getContext("2d");
+
+    // Fondo
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Marco tarjeta
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(24, 24, c.width - 48, c.height - 48, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Encabezado
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("Comprobante — Campo Eléctrico y Líneas de Campo", 52, 74);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "15px sans-serif";
+    ctx.fillText(`Fecha y hora: ${d.fechaStr}   |   Tiempo empleado: ${d.totalSeconds} s`, 52, 102);
+
+    // Datos del estudiante
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText(`Estudiante: ${d.name}   |   Grupo: ${d.group}`, 52, 142);
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(`Correo Classroom: ${d.email}`, 52, 168);
+
+    // Caja de puntaje destacado
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.roundRect(52, 190, c.width - 104, 86, 12);
+    ctx.fill();
+
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "bold 36px sans-serif";
+    ctx.fillText(`${d.score} / 100 pts`, 76, 244);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "16px sans-serif";
+    ctx.fillText(`Aciertos: ${d.correctCount}/10   •   Errores B1: ${d.errorsByBlock[1]}   •   Errores B2: ${d.errorsByBlock[2]}   •   Errores B3: ${d.errorsByBlock[3]}`, 310, 238);
+
+    // Listado de los 10 ítems
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 17px sans-serif";
+    ctx.fillText("Resumen por problema:", 52, 314);
+
+    let y = 346;
+    d.itemSummaries.forEach(item => {
+      ctx.fillStyle = item.ok ? "#22c55e" : "#f43f5e";
+      ctx.font = "bold 15px sans-serif";
+      const statusSymbol = item.ok ? "✓" : "✕";
+      const shortAns = item.userText.length > 78 ? item.userText.slice(0, 75) + "..." : item.userText;
+      ctx.fillText(`${statusSymbol} P${item.num}:`, 52, y);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "14px sans-serif";
+      ctx.fillText(shortAns, 105, y);
+      y += 36;
+    });
+
+    // Descargar archivo
+    const link = document.createElement("a");
+    const safeName = d.name.replace(/[^a-zA-Z0-9_-]/g, "_");
+    link.download = `Resultado_Campo_Electrico_${safeName}.png`;
+    link.href = c.toDataURL("image/png");
+    link.click();
   }
 
   function sendResultsToSheets(finalScore, errorsByBlock, totalSeconds) {
@@ -693,7 +885,7 @@
       statusEl.innerHTML = "✅ <strong>¡Resultados enviados!</strong> Tu puntaje sobre 100 se registró en la planilla y en Google Classroom.";
     })
     .catch(() => {
-      statusEl.innerHTML = "❌ Hubo un problema de conexión al enviar. Haz una captura de esta pantalla para mostrarle al docente.";
+      statusEl.innerHTML = "❌ Hubo un problema de conexión al enviar. Descarga el comprobante en PNG o PDF para mostrarle al docente.";
     });
   }
 
@@ -748,6 +940,7 @@
     }
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
     ctx.fillText("Campo eléctrico E (hacia la derecha)", 370, 22);
     drawCharge(ctx, 370, 115, label, sym, 24);
   }
@@ -769,6 +962,7 @@
 
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
     ctx.fillText("Punto P", 500, 92);
     ctx.fillStyle = "#94a3b8";
     ctx.font = "14px sans-serif";
@@ -785,6 +979,8 @@
     ctx.stroke();
 
     ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
     ctx.beginPath(); ctx.arc(370, cy, 6, 0, Math.PI * 2); ctx.fill();
     ctx.fillText("A (r = d)", 370, cy - 16);
 
@@ -840,6 +1036,7 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 15px sans-serif";
+      ctx.textAlign = "center";
       ctx.fillText(`Punto ${p.lbl}`, p.x, p.y - 16);
     });
   }
@@ -859,6 +1056,7 @@
     ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
     ctx.fillText("M", mx, my - 15);
 
     drawArrow(ctx, mx, my, mx + 75, my, "#22c55e", 2.5);
@@ -885,6 +1083,7 @@
     ctx.fillStyle = "#f43f5e";
     ctx.beginPath(); ctx.arc(370, 115, 8, 0, Math.PI * 2); ctx.fill();
     ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
     ctx.fillText("Punto P (¿E₁ o E₂?)", 370, 32);
   }
 
@@ -899,6 +1098,7 @@
     ctx.fillStyle = "#fbbf24";
     ctx.beginPath(); ctx.arc(370, 115, 7, 0, Math.PI * 2); ctx.fill();
     ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
     ctx.fillText("Punto medio M", 370, 92);
     ctx.fillStyle = "#94a3b8";
     ctx.font = "13px sans-serif";
@@ -936,6 +1136,7 @@
     ctx.fillStyle = "#fbbf24";
     ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
     ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
     ctx.fillText("Vértice P", px, py - 14);
 
     drawCharge(ctx, lx, ly, "+q", "+", 20);
