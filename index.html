@@ -68,20 +68,36 @@
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin: 20px 0;
+      gap: 14px;
+      margin: 18px 0;
     }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
 
-    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    .partner-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--card-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .partner-fields {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .partner-fields.open { display: grid; }
+    @media (max-width: 600px) { .partner-fields.open { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
     input, select {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--card-light);
       background: var(--bg);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
     input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
@@ -106,6 +122,10 @@
       color: var(--text);
     }
     .btn-secondary:hover { background: #475569; }
+    .btn-small {
+      padding: 8px 14px;
+      font-size: 0.88rem;
+    }
     .btn-finish {
       background: var(--ok);
       color: #052e16;
@@ -280,7 +300,6 @@
       transition: width 0.3s ease;
     }
 
-    /* ESTILOS OPTIMIZADOS PARA GUARDAR COMO PDF / IMPRIMIR */
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; padding: 0; }
       .app { box-shadow: none !important; border: none !important; background: #ffffff !important; max-width: 100%; padding: 0; }
@@ -324,7 +343,7 @@
     </div>
 
     <div class="form-grid">
-      <div>
+      <div style="grid-column: 1 / -1;">
         <label for="group-select">Grupo</label>
         <select id="group-select">
           <option value="">Selecciona tu grupo...</option>
@@ -333,19 +352,37 @@
           <option value="5to Nocturno">5.º Año - Nocturno</option>
           <option value="6to Ing">6.º Año - Ingeniería</option>
           <option value="6to Med">6.º Año - Medicina</option>
+          <option value="Otro">Otro grupo / Tutoría</option>
         </select>
       </div>
       <div>
-        <label for="student-input">Nombre y Apellido (o N.º de lista)</label>
-        <input type="text" id="student-input" placeholder="Ej. N.º 14 - Ana Pérez" maxlength="50" />
+        <label for="student-input">Nombre y Apellido (Integrante 1)</label>
+        <input type="text" id="student-input" placeholder="Ej. Ana Pérez" maxlength="50" />
       </div>
-      <div style="grid-column: 1 / -1;">
-        <label for="email-input">Correo electrónico de Google Classroom (obligatorio para cargar tu nota)</label>
-        <input type="email" id="email-input" placeholder="ejemplo@gmail.com o tu correo educativo" required />
+      <div>
+        <label for="email-input">Correo de Google Classroom (Integrante 1)</label>
+        <input type="email" id="email-input" placeholder="ejemplo@gmail.com" required />
       </div>
     </div>
 
-    <p id="start-error" style="color: var(--err); font-size: 0.9rem; display:none;">Por favor, completa tu grupo, nombre y el correo electrónico con el que entras a Classroom.</p>
+    <div class="partner-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.9rem; color:var(--muted);">¿Realizan la actividad en pareja?</span>
+        <button type="button" class="btn btn-secondary btn-small" id="btn-toggle-partner" onclick="togglePartner()">+ Agregar 2.º integrante (opcional)</button>
+      </div>
+      <div class="partner-fields" id="partner-fields">
+        <div>
+          <label for="student2-input">Nombre y Apellido (Integrante 2)</label>
+          <input type="text" id="student2-input" placeholder="Ej. Juan Gómez" maxlength="50" />
+        </div>
+        <div>
+          <label for="email2-input">Correo de Google Classroom (Integrante 2)</label>
+          <input type="email" id="email2-input" placeholder="companero@gmail.com" />
+        </div>
+      </div>
+    </div>
+
+    <p id="start-error" style="color: var(--err); font-size: 0.9rem; display:none;"></p>
     <button class="btn" onclick="startGame()">Comenzar Evaluación</button>
   </section>
 
@@ -371,7 +408,7 @@
   <!-- PANTALLA 3: RESULTADOS Y REVISIÓN -->
   <section id="screen-end" class="screen">
     <h2>🎯 Resultados de la Evaluación</h2>
-    <p id="end-student-info" style="color: var(--muted);"></p>
+    <p id="end-student-info" style="color: var(--muted); line-height: 1.5;"></p>
 
     <div class="summary-cards">
       <div class="stat-card">
@@ -406,7 +443,9 @@
 </div>
 
 <script>
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylGlfJ44G9HIcyoSG8a1fCl-6j3UMSuT79Cjzj6Bz3jizm_MdYd4SnAfLqqsPUnQQXbA/exec";
+  // Lee automáticamente ?script=... si se pasa desde Classroom, o usa la URL por defecto
+  const URL_POR_DEFECTO = "https://script.google.com/macros/s/AKfycbylGlfJ44G9HIcyoSG8a1fCl-6j3UMSuT79Cjzj6Bz3jizm_MdYd4SnAfLqqsPUnQQXbA/exec";
+  const APPS_SCRIPT_URL = new URLSearchParams(window.location.search).get("script") || URL_POR_DEFECTO;
 
   const BASE_QUESTIONS = [
     {
@@ -559,9 +598,26 @@
   let studentGroup = "";
   let studentName = "";
   let studentEmail = "";
+  let student2Name = "";
+  let student2Email = "";
+  let partnerOpen = false;
   let lastResultData = null;
 
-  // Baraja aleatoriamente las opciones de cada pregunta (Fisher-Yates)
+  function togglePartner() {
+    partnerOpen = !partnerOpen;
+    const box = document.getElementById("partner-fields");
+    const btn = document.getElementById("btn-toggle-partner");
+    if (partnerOpen) {
+      box.classList.add("open");
+      btn.textContent = "− Quitar 2.º integrante";
+    } else {
+      box.classList.remove("open");
+      document.getElementById("student2-input").value = "";
+      document.getElementById("email2-input").value = "";
+      btn.textContent = "+ Agregar 2.º integrante (opcional)";
+    }
+  }
+
   function prepareShuffledQuestions() {
     QUESTIONS = BASE_QUESTIONS.map(q => {
       const indexedOptions = q.options.map((text, idx) => ({
@@ -586,12 +642,25 @@
     studentGroup = document.getElementById("group-select").value.trim();
     studentName = document.getElementById("student-input").value.trim();
     studentEmail = document.getElementById("email-input").value.trim();
+    student2Name = partnerOpen ? document.getElementById("student2-input").value.trim() : "";
+    student2Email = partnerOpen ? document.getElementById("email2-input").value.trim() : "";
+
     const errEl = document.getElementById("start-error");
 
     if (!studentGroup || !studentName || !studentEmail.includes("@")) {
+      errEl.textContent = "Por favor, completa tu grupo, nombre y el correo de Classroom del Integrante 1.";
       errEl.style.display = "block";
       return;
     }
+
+    if (partnerOpen && (student2Name || student2Email)) {
+      if (!student2Name || !student2Email.includes("@")) {
+        errEl.textContent = "Si trabajas en pareja, completa tanto el nombre como el correo válido del Integrante 2 (o quita el 2.º integrante).";
+        errEl.style.display = "block";
+        return;
+      }
+    }
+
     errEl.style.display = "none";
 
     prepareShuffledQuestions();
@@ -686,7 +755,6 @@
     finishGame();
   }
 
-  // Genera una imagen PNG (DataURL) de cada diagrama para la miniatura
   function renderThumbnailDataURL(drawFn) {
     const offCanvas = document.createElement("canvas");
     offCanvas.width = 740;
@@ -724,8 +792,7 @@
       itemSummaries.push({
         num: idx + 1,
         ok: isCorrect,
-        userText,
-        correctText
+        userText
       });
 
       const item = document.createElement("div");
@@ -751,10 +818,13 @@
     const finalScore = correctCount * 10;
     const fechaStr = new Date().toLocaleString("es-UY");
 
+    const displayNames = student2Name ? `${studentName} & ${student2Name}` : studentName;
+    const displayEmails = student2Email ? `${studentEmail} / ${student2Email}` : studentEmail;
+
     lastResultData = {
       group: studentGroup,
-      name: studentName,
-      email: studentEmail,
+      displayNames,
+      displayEmails,
       score: finalScore,
       correctCount,
       errorsByBlock,
@@ -768,7 +838,7 @@
     document.getElementById("hud").style.display = "none";
     document.getElementById("progress-wrap").style.display = "none";
 
-    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante: ${studentName} (${studentEmail}) | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s | Fecha: ${fechaStr}`;
+    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante(s): ${displayNames} (${displayEmails}) | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s | Fecha: ${fechaStr}`;
     document.getElementById("res-score").textContent = finalScore;
     document.getElementById("res-err1").textContent = errorsByBlock[1];
     document.getElementById("res-err2").textContent = errorsByBlock[2];
@@ -777,20 +847,17 @@
     sendResultsToSheets(finalScore, errorsByBlock, totalSeconds);
   }
 
-  // Genera y descarga un comprobante PNG nítido con el resumen de la evaluación
   function downloadResultPNG() {
     if (!lastResultData) return;
     const d = lastResultData;
     const c = document.createElement("canvas");
     c.width = 920;
-    c.height = 760;
+    c.height = 770;
     const ctx = c.getContext("2d");
 
-    // Fondo
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Marco tarjeta
     ctx.fillStyle = "#1e293b";
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 3;
@@ -799,7 +866,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Encabezado
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 26px sans-serif";
     ctx.fillText("Comprobante — Campo Eléctrico y Líneas de Campo", 52, 74);
@@ -808,15 +874,13 @@
     ctx.font = "15px sans-serif";
     ctx.fillText(`Fecha y hora: ${d.fechaStr}   |   Tiempo empleado: ${d.totalSeconds} s`, 52, 102);
 
-    // Datos del estudiante
     ctx.fillStyle = "#f8fafc";
     ctx.font = "bold 18px sans-serif";
-    ctx.fillText(`Estudiante: ${d.name}   |   Grupo: ${d.group}`, 52, 142);
-    ctx.font = "16px sans-serif";
+    ctx.fillText(`Estudiante(s): ${d.displayNames}   |   Grupo: ${d.group}`, 52, 142);
+    ctx.font = "15px sans-serif";
     ctx.fillStyle = "#cbd5e1";
-    ctx.fillText(`Correo Classroom: ${d.email}`, 52, 168);
+    ctx.fillText(`Correo(s) Classroom: ${d.displayEmails}`, 52, 168);
 
-    // Caja de puntaje destacado
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.roundRect(52, 190, c.width - 104, 86, 12);
@@ -830,7 +894,6 @@
     ctx.font = "16px sans-serif";
     ctx.fillText(`Aciertos: ${d.correctCount}/10   •   Errores B1: ${d.errorsByBlock[1]}   •   Errores B2: ${d.errorsByBlock[2]}   •   Errores B3: ${d.errorsByBlock[3]}`, 310, 238);
 
-    // Listado de los 10 ítems
     ctx.fillStyle = "#38bdf8";
     ctx.font = "bold 17px sans-serif";
     ctx.fillText("Resumen por problema:", 52, 314);
@@ -849,9 +912,8 @@
       y += 36;
     });
 
-    // Descargar archivo
     const link = document.createElement("a");
-    const safeName = d.name.replace(/[^a-zA-Z0-9_-]/g, "_");
+    const safeName = d.displayNames.replace(/[^a-zA-Z0-9_-]/g, "_");
     link.download = `Resultado_Campo_Electrico_${safeName}.png`;
     link.href = c.toDataURL("image/png");
     link.click();
@@ -868,6 +930,8 @@
       grupo: studentGroup,
       estudiante: studentName,
       email: studentEmail,
+      estudiante2: student2Name,
+      email2: student2Email,
       puntaje: finalScore,
       errores_n1: errorsByBlock[1],
       errores_n2: errorsByBlock[2],
