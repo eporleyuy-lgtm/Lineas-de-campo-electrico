@@ -24,7 +24,6 @@
       --canvas-bg: #ffffff;
       --grid-line: #e2e8f0;
       --line-color: #0369a1;
-      --tangent-color: #d97706;
     }
 
     body.dark {
@@ -46,7 +45,6 @@
       --canvas-bg: #0b1120;
       --grid-line: #1e293b;
       --line-color: #38bdf8;
-      --tangent-color: #fbbf24;
     }
 
     * {
@@ -531,7 +529,6 @@
             <span><i class="legend-dot" style="background: var(--pos);"></i>Distribución positiva</span>
             <span><i class="legend-dot" style="background: var(--neg);"></i>Distribución negativa</span>
             <span><i class="legend-dot" style="background: var(--line-color);"></i>Línea de campo</span>
-            <span><i class="legend-dot" style="background: var(--tangent-color);"></i>Recta tangente local</span>
           </div>
         </div>
 
@@ -583,11 +580,6 @@
           <div class="checkbox-row">
             <input type="checkbox" id="chk-arrows" checked onchange="updateTab1()" />
             <label for="chk-arrows" style="margin:0; cursor:pointer;">Mostrar flechas de sentido en las líneas</label>
-          </div>
-
-          <div class="checkbox-row">
-            <input type="checkbox" id="chk-tangent" onchange="updateTab1()" />
-            <label for="chk-tangent" style="margin:0; cursor:pointer;">Mostrar tangente geométrica en un punto de referencia</label>
           </div>
 
           <div class="qual-box" id="t1-description"></div>
@@ -692,7 +684,7 @@
         <h3>3. Rigor conceptual: dirección y sentido de una línea de campo</h3>
         <ul>
           <li><strong>Dirección y sentido:</strong> La <em>dirección</em> corresponde a la recta soporte o inclinación/orientación geométrica (radial hacia un punto, eje o centro esférico, o perpendicular a la superficie del plano), mientras que el <em>sentido</em> indica hacia qué lado a lo largo de esa dirección se orienta la línea (hacia afuera en distribuciones positivas o hacia adentro en distribuciones negativas).</li>
-          <li><strong>Tangencia y no cruce:</strong> La recta tangente muestra la orientación local de la línea en un punto. Dos líneas de campo distintas no se cruzan en el espacio, ya que en un mismo punto no pueden coexistir dos orientaciones distintas para el campo.</li>
+          <li><strong>No cruce:</strong> Dos líneas de campo distintas no se cruzan en el espacio, ya que en un mismo punto no pueden coexistir dos orientaciones distintas para el campo.</li>
         </ul>
 
         <h3>4. Errores conceptuales frecuentes en 3.º EMS</h3>
@@ -730,7 +722,6 @@
       pitchT1: 0.34,
       densityLevel: 2,
       showArrows: true,
-      showTangent: false,
       scene: "radial_vs_plano",
       rot3DEnabledT2: false,
       slowRotT2: false,
@@ -762,18 +753,6 @@
         ],
         ans: 0,
         exp: "En el modelo de plano infinito (aquí visto en una sección), las líneas de campo se representan perpendiculares a la superficie y paralelas entre sí."
-      },
-      {
-        id: "q3_t1",
-        q: "3. Cuando activás la recta tangente sobre una línea de campo, ¿qué indica esa recta?",
-        opts: [
-          "La orientación local de la línea de campo en el punto marcado.",
-          "El límite hasta donde existe el campo eléctrico.",
-          "Una línea que corta a todas las demás líneas.",
-          "La posición de una carga colocada dentro del cuerpo."
-        ],
-        ans: 0,
-        exp: "La tangente en un punto representa la dirección local de la línea de campo en ese lugar."
       }
     ];
 
@@ -997,7 +976,6 @@
       return getComputedStyle(document.body).getPropertyValue(varName).trim();
     }
 
-    // Rotación 3D completa (yaw + pitch)
     function project3D(x, y, z, yawRad, pitchRad, cx, cy, focal = 520) {
       const cosY = Math.cos(yawRad);
       const sinY = Math.sin(yawRad);
@@ -1045,7 +1023,6 @@
       state.dist = document.getElementById("dist-select").value;
       state.densityLevel = parseInt(document.getElementById("density-slider").value, 10);
       state.showArrows = document.getElementById("chk-arrows").checked;
-      state.showTangent = document.getElementById("chk-tangent").checked;
 
       const labels = { 1: "Baja", 2: "Media", 3: "Alta" };
       document.getElementById("density-readout").textContent = labels[state.densityLevel];
@@ -1063,7 +1040,7 @@
       };
 
       document.getElementById("t1-description").innerHTML = infoMap[state.dist] +
-        `<ul><li><strong>No cruce:</strong> Dos líneas de campo no se cortan.</li><li><strong>Tangencia:</strong> La recta tangente muestra la orientación local en un punto.</li></ul>`;
+        `<ul><li><strong>No cruce:</strong> Dos líneas de campo no se cortan.</li></ul>`;
 
       drawTab1();
     }
@@ -1079,7 +1056,6 @@
       const bg = getCSS("--canvas-bg");
       const grid = getCSS("--grid-line");
       const lineCol = getCSS("--line-color");
-      const tangCol = getCSS("--tangent-color");
       const posCol = getCSS("--pos");
       const negCol = getCSS("--neg");
       const chargeCol = state.sign === 1 ? posCol : negCol;
@@ -1145,19 +1121,6 @@
             const pM = project3D(dx * rMid, dy * rMid, dz * rMid, yaw, pitch, cx, cy);
             drawArrowHead(ctx, pM.sx, pM.sy, ang2D, lineCol, 8);
           }
-
-          if (state.showTangent && i === 1) {
-            const pT = project3D(dx * 98, dy * 98, dz * 98, yaw, pitch, cx, cy);
-            const pPerp1 = project3D(dx * 98 - dz * 32, dy * 98 + 14, dz * 98 + dx * 32, yaw, pitch, cx, cy);
-            const pPerp2 = project3D(dx * 98 + dz * 32, dy * 98 - 14, dz * 98 - dx * 32, yaw, pitch, cx, cy);
-            ctx.save();
-            ctx.strokeStyle = tangCol;
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([6, 4]);
-            ctx.beginPath(); ctx.moveTo(pPerp1.sx, pPerp1.sy); ctx.lineTo(pPerp2.sx, pPerp2.sy); ctx.stroke();
-            ctx.restore();
-            drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
-          }
         }
 
         const pCenter = project3D(0, 0, 0, yaw, pitch, cx, cy);
@@ -1166,10 +1129,9 @@
         drawSymbolLabel(ctx, state.sign === 1 ? "+Q" : "−Q", pCenter.sx, pCenter.sy - 24, chargeCol);
 
       } else if (state.dist === "hilo") {
-        // Recorte de un hilo infinito (sin líneas punteadas en extremos)
         const halfLen = 110;
         const rLine = 105;
-        const levels = is3D ? [-60, 0, 60] : [-55, 0, 55];
+        const levels = [-55, 0, 55];
         const radialCount = state.densityLevel === 1 ? 6 : state.densityLevel === 2 ? 8 : 10;
 
         levels.forEach(yL => {
@@ -1204,19 +1166,7 @@
         ctx.beginPath(); ctx.moveTo(top.sx, top.sy); ctx.lineTo(bot.sx, bot.sy); ctx.stroke();
         drawSymbolLabel(ctx, "hilo", top.sx, top.sy - 20, chargeCol);
 
-        if (state.showTangent) {
-          const pT = project3D(75, 0, is3D ? 35 : 0, yaw, pitch, cx, cy);
-          ctx.save();
-          ctx.strokeStyle = tangCol;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(pT.sx, pT.sy - 36); ctx.lineTo(pT.sx, pT.sy + 36); ctx.stroke();
-          ctx.restore();
-          drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
-        }
-
       } else if (state.dist === "plano") {
-        // Recorte o sección de un plano infinito
         const halfY = 92;
         const halfZ = is3D ? 92 : 0;
         const nRows = state.densityLevel === 1 ? 2 : state.densityLevel === 2 ? 3 : 4;
@@ -1276,17 +1226,6 @@
           ctx.moveTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy); ctx.lineTo(c3.sx, c3.sy); ctx.lineTo(c4.sx, c4.sy);
           ctx.closePath(); ctx.fill(); ctx.stroke();
           drawSymbolLabel(ctx, "plano", c1.sx, c1.sy - 16, chargeCol);
-        }
-
-        if (state.showTangent) {
-          const pT = project3D(58, -18, is3D ? 18 : 0, yaw, pitch, cx, cy);
-          ctx.save();
-          ctx.strokeStyle = tangCol;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(pT.sx, pT.sy - 36); ctx.lineTo(pT.sx, pT.sy + 36); ctx.stroke();
-          ctx.restore();
-          drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
         }
 
       } else if (state.dist === "esfera") {
@@ -1350,17 +1289,6 @@
           ctx.restore();
         }
         drawSymbolLabel(ctx, "esfera", pCenter.sx, pCenter.sy - 12, chargeCol);
-
-        if (state.showTangent) {
-          const pT = project3D(96, -24, is3D ? 24 : 0, yaw, pitch, cx, cy);
-          ctx.save();
-          ctx.strokeStyle = tangCol;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(pT.sx - 24, pT.sy - 24); ctx.lineTo(pT.sx + 24, pT.sy + 24); ctx.stroke();
-          ctx.restore();
-          drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
-        }
       }
     }
 
@@ -1479,7 +1407,7 @@
         const cx = w / 2;
         const cy = h / 2 + 8;
         const radialCount = 10;
-        const levels = is3D ? [-50, 0, 50] : [-50, 0, 50];
+        const levels = [-50, 0, 50];
 
         levels.forEach(yL => {
           for (let k = 0; k < radialCount; k++) {
@@ -1545,7 +1473,6 @@
       }
     }
 
-    // Arrastre en el lienzo cuando la rotación en el espacio está habilitada
     function bindDragRotation(canvasId, getState, setAngles, redrawFn) {
       const canvas = document.getElementById(canvasId);
       let dragging = false;
@@ -1587,7 +1514,6 @@
       drawTab2
     );
 
-    // Giro lento en un eje cuando está activado
     setInterval(() => {
       if (state.slowRotT1 && state.rot3DEnabledT1) {
         state.yawT1 += 0.015;
