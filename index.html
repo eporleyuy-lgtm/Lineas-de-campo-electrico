@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Líneas de Campo Eléctrico — Análisis Cualitativo</title>
+  <title>Líneas de Campo Eléctrico — Análisis Cualitativo 3D</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -235,6 +235,7 @@
       background: var(--canvas-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
+      touch-action: none;
     }
 
     .control-group {
@@ -483,7 +484,7 @@
   <!-- ENCABEZADO INSTITUCIONAL FIJO -->
   <header class="top-header">
     <div>
-      <h1 class="brand-title">Líneas de Campo Eléctrico — Análisis Cualitativo</h1>
+      <h1 class="brand-title">Líneas de Campo Eléctrico — Análisis Cualitativo en 3D</h1>
       <p class="brand-meta">Física · 3.º EMS · Liceo IPOLL · Prof. Ernesto Medeiros</p>
     </div>
     <div class="header-actions">
@@ -494,54 +495,62 @@
 
   <main class="container">
     <div class="scope-banner">
-      <strong>Encuadre didáctico previo al estudio cuantitativo:</strong> Este simulador analiza exclusivamente la geometría, el sentido de recorrido, la densidad espacial relativa, la simetría y la regla de no cruce de las <strong>líneas de campo eléctrico</strong> asociadas a <strong>carga puntual</strong>, <strong>hilo</strong>, <strong>plano</strong> y <strong>esfera</strong>. No se introducen expresiones cuantitativas de estas distribuciones ni se estudia el efecto sobre cargas ubicadas en el campo.
+      <strong>Encuadre didáctico previo al estudio cuantitativo:</strong> Este simulador analiza exclusivamente la geometría tridimensional, el sentido de recorrido, la densidad espacial relativa, la simetría y la regla de no cruce de las <strong>líneas de campo eléctrico</strong> asociadas a <strong>carga puntual</strong>, <strong>hilo</strong>, <strong>plano</strong> y <strong>esfera</strong>. Podés arrastrar el dibujo en 3D o girar su ángulo de perspectiva para visualizar mejor el espacio. No se introducen expresiones cuantitativas de estas distribuciones ni se estudia el efecto sobre cargas ubicadas en el campo.
     </div>
 
     <!-- NAVEGACIÓN POR PESTAÑAS -->
     <nav class="tabs" role="tablist" aria-label="Secciones del simulador">
-      <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">1. Distribuciones y Líneas de Campo</button>
-      <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">2. Densidad, Simetría y Tangencia</button>
+      <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">1. Distribuciones en 3D y Líneas de Campo</button>
+      <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">2. Densidad, Simetría y Tangencia en 3D</button>
       <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">3. Autoevaluación (Escala 0 a 10)</button>
     </nav>
 
-    <!-- PESTAÑA 1: DISTRIBUCIONES Y LÍNEAS DE CAMPO -->
+    <!-- PESTAÑA 1: DISTRIBUCIONES EN 3D Y LÍNEAS DE CAMPO -->
     <section id="tab-1" class="tab-panel active">
       <div class="sim-layout">
         <div class="card">
-          <h2>Mapa de Líneas de Campo Eléctrico</h2>
-          <canvas id="canvas-t1" width="680" height="430"></canvas>
+          <h2>Perspectiva 3D de Líneas de Campo Eléctrico</h2>
+          <canvas id="canvas-t1" width="680" height="440"></canvas>
           <div class="legend-row">
             <span><i class="legend-dot" style="background: var(--pos);"></i>Distribución positiva</span>
             <span><i class="legend-dot" style="background: var(--neg);"></i>Distribución negativa</span>
-            <span><i class="legend-dot" style="background: var(--line-color);"></i>Línea de campo</span>
+            <span><i class="legend-dot" style="background: var(--line-color);"></i>Línea de campo en 3D</span>
             <span><i class="legend-dot" style="background: var(--tangent-color);"></i>Recta tangente local</span>
           </div>
         </div>
 
         <div class="card">
-          <h3>Controles de la Distribución</h3>
+          <h3>Controles en Espacio 3D</h3>
 
           <div class="control-group">
             <div class="control-label">
               <label for="dist-select">Tipo de distribución de carga</label>
             </div>
             <select id="dist-select" onchange="updateTab1()">
-              <option value="puntual">Carga puntual</option>
-              <option value="hilo">Hilo cargado (vista transversal)</option>
-              <option value="plano">Plano cargado (vista de canto)</option>
-              <option value="esfera">Esfera cargada (corte transversal)</option>
+              <option value="puntual">Carga puntual en el espacio 3D</option>
+              <option value="hilo">Hilo cargado en el espacio 3D</option>
+              <option value="plano">Plano cargado (lámina) en el espacio 3D</option>
+              <option value="esfera">Esfera cargada en el espacio 3D</option>
             </select>
           </div>
 
           <div class="control-group">
             <div class="control-label">
               <span>Signo de la distribución</span>
-              <span id="sign-readout">Positiva</span>
+              <span id="sign-readout">Positiva (+)</span>
             </div>
             <div style="display:flex; gap:10px;">
               <button type="button" id="btn-sign-pos" class="primary" style="flex:1;" onclick="setSign(1)">Positiva (+)</button>
               <button type="button" id="btn-sign-neg" style="flex:1;" onclick="setSign(-1)">Negativa (−)</button>
             </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="rot3d-slider">Rotación horizontal en 3D</label>
+              <span id="rot3d-readout">35°</span>
+            </div>
+            <input type="range" id="rot3d-slider" min="-80" max="80" step="5" value="35" oninput="syncRotFromSlider(this.value)" />
           </div>
 
           <div class="control-group">
@@ -569,43 +578,51 @@
       <!-- Indagación guiada Pestaña 1 -->
       <div class="inquiry-section">
         <div class="card">
-          <h3>Indagación Guiada — Geometría y Sentido de las Líneas</h3>
-          <p style="color: var(--muted); margin-top:0;">Responde cada pregunta observando el comportamiento cualitativo de las líneas en el simulador.</p>
+          <h3>Indagación Guiada — Geometría 3D y Sentido de las Líneas</h3>
+          <p style="color: var(--muted); margin-top:0;">Girás el espacio 3D y observá cómo se disponen las líneas alrededor de cada distribución antes de responder.</p>
           <div id="t1-questions"></div>
         </div>
       </div>
     </section>
 
-    <!-- PESTAÑA 2: DENSIDAD, SIMETRÍA Y TANGENCIA -->
+    <!-- PESTAÑA 2: DENSIDAD, SIMETRÍA Y TANGENCIA EN 3D -->
     <section id="tab-2" class="tab-panel">
       <div class="sim-layout">
         <div class="card">
-          <h2>Comparación Geométrica y Densidad Espacial</h2>
-          <canvas id="canvas-t2" width="680" height="430"></canvas>
+          <h2>Comparación Espacial en 3D</h2>
+          <canvas id="canvas-t2" width="680" height="440"></canvas>
           <div class="legend-row">
             <span><i class="legend-dot" style="background: var(--line-color);"></i>Líneas de campo</span>
-            <span><i class="legend-dot" style="background: var(--accent);"></i>Ventana de observación de densidad</span>
+            <span><i class="legend-dot" style="background: var(--accent);"></i>Zona de observación espacial</span>
           </div>
         </div>
 
         <div class="card">
-          <h3>Exploración Cualitativa</h3>
+          <h3>Exploración Cualitativa en 3D</h3>
 
           <div class="control-group">
             <div class="control-label">
-              <label for="scene-select">Escenario geométrico</label>
+              <label for="scene-select">Escenario geométrico en 3D</label>
             </div>
             <select id="scene-select" onchange="updateTab2()">
-              <option value="radial_vs_uniforme">Carga puntual / Esfera (divergencia) vs. Plano (paralelismo)</option>
-              <option value="hilo_radial">Hilo largo: simetría cilíndrica perpendicular al eje</option>
-              <option value="esfera_interior_exterior">Esfera conductora en equilibrio: ausencia de líneas interiores</option>
+              <option value="radial_vs_uniforme">Esfera / Puntual radial vs. Plano tridimensional paralelo</option>
+              <option value="hilo_radial">Hilo en el espacio: simetría radial alrededor del eje</option>
+              <option value="esfera_interior_exterior">Esfera conductora en 3D: sin líneas interiores</option>
               <option value="no_cruce">Incompatibilidad del cruce de dos líneas de campo</option>
             </select>
           </div>
 
           <div class="control-group">
             <div class="control-label">
-              <label for="pos-slider">Posición de la ventana de observación</label>
+              <label for="rot2-slider">Inclinación / giro 3D de la escena</label>
+              <span id="rot2-readout">30°</span>
+            </div>
+            <input type="range" id="rot2-slider" min="-70" max="70" step="5" value="30" oninput="updateTab2()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="pos-slider">Posición de la zona de observación</label>
               <span id="pos-readout">Zona media</span>
             </div>
             <input type="range" id="pos-slider" min="1" max="3" step="1" value="2" oninput="updateTab2()" />
@@ -613,7 +630,7 @@
 
           <div class="checkbox-row">
             <input type="checkbox" id="chk-ref-axis" checked onchange="updateTab2()" />
-            <label for="chk-ref-axis" style="margin:0; cursor:pointer;">Mostrar ejes o rectas de simetría de referencia</label>
+            <label for="chk-ref-axis" style="margin:0; cursor:pointer;">Mostrar ejes de referencia espacial</label>
           </div>
 
           <div class="qual-box" id="t2-description"></div>
@@ -649,65 +666,62 @@
   <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 id="guide-title">📘 Guía Docente — Líneas de Campo Eléctrico (Análisis Cualitativo)</h2>
+        <h2 id="guide-title">📘 Guía Docente — Líneas de Campo Eléctrico en 3D (Análisis Cualitativo)</h2>
         <button type="button" onclick="closeGuide()">✕ Cerrar</button>
       </div>
       <div class="modal-body">
         <h3>1. Fundamentación epistemológica y propósito previo</h3>
-        <p>En la enseñanza de la Física en 3.º EMS, introducir de inmediato expresiones matemáticas o leyes de fuerza sobre cargas de prueba antes de construir una representación geométrica coherente del campo suele llevar a que los estudiantes confundan la línea de campo con la trayectoria real de una partícula o atribuyan propiedades métricas sin comprensión cualitativa previa.</p>
-        <p>Este simulador está concebido como una <strong>instancia introductoria y cualitativa</strong>: permite explorar cómo se organizan espacialmente las líneas de campo alrededor de una <strong>carga puntual</strong>, un <strong>hilo</strong>, un <strong>plano</strong> y una <strong>esfera</strong>, centrándose en la observación del sentido (saliente o entrante respecto a la distribución), la simetría geométrica, la separación o paralelismo entre líneas y la imposibilidad de que dos líneas se corten.</p>
+        <p>En 3.º EMS, los estudiantes suelen tener una intuición espacial tridimensional todavía en construcción; hablar de «vista transversal», «vista de canto» o «vista superior/inferior/lateral» sin anclaje visual tridimensional puede resultar abstracto o carente de sentido cotidiano.</p>
+        <p>Este simulador ofrece una <strong>perspectiva 3D interactiva</strong> (con giro manual y control de ángulo) centrada exclusivamente en el análisis cualitativo de las <strong>líneas de campo eléctrico</strong> para <strong>carga puntual</strong>, <strong>hilo</strong>, <strong>plano</strong> y <strong>esfera</strong>, antes de introducir modelos cuantitativos o cargas ubicadas en el campo.</p>
 
         <h3>2. Supuestos y límites del modelo idealizado</h3>
         <ul>
-          <li><strong>Distribuciones idealizadas aisladas:</strong> Cada escena representa una distribución de carga idealizada (puntual, hilo extenso visto en corte transversal, plano extenso visto de canto o esfera cargada), sin considerar interacciones externas ni otras cargas próximas en la misma escena.</li>
-          <li><strong>Representación bidimensional de campo tridimensional:</strong> En el plano del lienzo se proyecta una sección representativa de las líneas de campo; en el caso del hilo y del plano, se explicita la vista de corte o de canto para evitar confusiones sobre la tridimensionalidad del espacio.</li>
-          <li><strong>Ausencia de cargas exploradoras o de prueba:</strong> Deliberadamente no se incorporan cargas colocadas dentro del campo ni vectores de fuerza eléctrica sobre ellas, para mantener el foco en la estructura geométrica de las líneas de campo y evitar mezclar prematuramente conceptos dinámicos.</li>
-          <li><strong>Enfoque no cuantitativo:</strong> No se muestran módulos numéricos, fórmulas de cálculo ni unidades derivadas de intensidad de campo en esta etapa previa.</li>
+          <li><strong>Distribuciones idealizadas aisladas:</strong> Cada distribución (puntual, hilo, plano o esfera) se explora de manera aislada para observar su geometría espacial característica sin superponer efectos externos.</li>
+          <li><strong>Proyección 3D en el plano de la pantalla:</strong> Los cuerpos (hilo, lámina plana, esfera) y las líneas de campo se proyectan en perspectiva tridimensional, evitando etiquetas de vistas planas convencionales que dificultan la lectura espacial en este nivel.</li>
+          <li><strong>Ausencia de cargas en el campo y ausencia de magnitudes cuantitativas:</strong> No se colocan cargas de prueba ni partículas móviles en el campo ni se muestran fórmulas o valores numéricos de campo.</li>
         </ul>
 
         <h3>3. Rigor conceptual: dirección y sentido de una línea de campo</h3>
         <ul>
-          <li><strong>Dirección y sentido:</strong> En español físico, la <em>dirección</em> corresponde a la recta soporte o inclinación/orientación geométrica (por ejemplo, radial, perpendicular al plano, recta paralela o curva), mientras que el <em>sentido</em> indica hacia qué lado sobre esa dirección se orienta la línea (alejándose de una distribución positiva o acercándose a una distribución negativa).</li>
-          <li><strong>Línea de campo y tangencia:</strong> Una línea de campo es una curva o recta imaginaria trazada de modo que su orientación local coincide con la tangente en cada punto, sin representar necesariamente la trayectoria cinemática de una carga móvil.</li>
-          <li><strong>Unicidad y no cruce:</strong> Dos líneas de campo distintas no se intersecan; si se cortaran en un punto, implicarían dos orientaciones distintas simultáneas en ese mismo lugar geométrico, lo cual contradice la unicidad del campo en el punto.</li>
+          <li><strong>Dirección y sentido:</strong> La <em>dirección</em> refiere a la recta soporte o inclinación/orientación geométrica en el espacio (radial respecto a un punto/esfera/eje de hilo o perpendicular a la superficie del plano), mientras que el <em>sentido</em> indica hacia qué lado a lo largo de esa dirección se orienta la línea (hacia afuera o hacia adentro de la distribución).</li>
+          <li><strong>Tangencia y no cruce:</strong> La recta tangente muestra la orientación local de la línea en un punto. Dos líneas de campo distintas no se cruzan en el espacio, ya que en un mismo punto no pueden coexistir dos orientaciones distintas para el campo.</li>
         </ul>
 
         <h3>4. Errores conceptuales frecuentes en 3.º EMS</h3>
         <ul>
-          <li><strong>Confundir líneas de campo con trayectorias de partículas:</strong> Creer que una carga en movimiento siempre sigue exactamente la curva de una línea de campo, incluso cuando posee inercia o velocidad inicial distinta.</li>
-          <li><strong>Interpretar la separación de líneas como un cambio de signo:</strong> Pensar que cuando las líneas se separan al alejarse de una distribución radial el signo de la carga cambia, cuando en realidad cambia la separación espacial entre líneas al alejarse en el plano o en el espacio.</li>
-          <li><strong>Suponer líneas que atraviesan sin restricción el interior de una esfera conductora en equilibrio electrostático:</strong> Asumir que siempre hay líneas cruzando el interior de cualquier esfera sin distinguir el modelo de esfera conductora en equilibrio.</li>
-          <li><strong>Aceptar el cruce de líneas en zonas de alta concentración visual:</strong> Creer que líneas próximas pueden cortarse cerca de una distribución.</li>
+          <li><strong>Dificultad para leer la tridimensionalidad en un dibujo plano:</strong> Interpretar una lámina o un hilo en perspectiva como una simple línea recta bidimensional sin profundidad espacial.</li>
+          <li><strong>Confundir líneas de campo con trayectorias reales:</strong> Suponer que cualquier objeto cargado se moverá obligatoriamente sobre la línea dibujada.</li>
+          <li><strong>Creer que las líneas se cortan cerca de la distribución:</strong> Asumir que al concentrarse visualmente las líneas se cruzan.</li>
         </ul>
 
         <h3>5. Estrategias de atención a la diversidad (DUA)</h3>
         <ul>
-          <li><strong>Múltiples formas de representación:</strong> Combina representación visual en lienzo con descripciones cualitativas estructuradas, controles de visibilidad de flechas y tangentes, y alternancia entre modo claro y modo oscuro para reducir fatiga visual.</li>
-          <li><strong>Andamiaje progresivo:</strong> La Pestaña 1 introduce cada distribución de forma aislada; la Pestaña 2 contrasta geometrías (divergencia radial vs. paralelismo, simetría cilíndrica, esfera y no cruce); la Pestaña 3 propone una autoevaluación en escala 0 a 10 con retroalimentación formativa inmediata.</li>
-          <li><strong>Lenguaje claro y sin sobrecarga matemática innecesaria:</strong> Prioriza comparaciones geométricas y relaciones cualitativas accesibles para todo el grupo de 3.º EMS.</li>
+          <li><strong>Manipulación espacial directa:</strong> Arrastrar sobre el lienzo o mover el control de rotación 3D permite explorar el mismo fenómeno desde distintos ángulos sin depender de un único punto de vista fijo.</li>
+          <li><strong>Andamiaje y retroalimentación:</strong> Controles diferenciados, alternancia entre modo claro y modo oscuro, preguntas de indagación guiada y autoevaluación en escala 0 a 10 con explicación inmediata.</li>
         </ul>
 
         <h3>6. Sugerencia de secuencia didáctica de aula paso a paso</h3>
         <ol>
-          <li><strong>Activación previa (10 min):</strong> Presentar el encuadre del simulador en el proyector o en las tabletas/computadoras del aula; pedir a los estudiantes que anticipen cómo imaginan las líneas alrededor de una carga puntual y de un plano.</li>
-          <li><strong>Exploración guiada en la Pestaña 1 (15 min):</strong> Indicar que alternen entre <em>carga puntual</em>, <em>hilo</em>, <em>plano</em> y <em>esfera</em>, cambiando entre positiva y negativa y activando las flechas de sentido. Completar las preguntas de indagación de la Pestaña 1 en parejas.</li>
-          <li><strong>Contraste geométrico en la Pestaña 2 (15 min):</strong> Comparar la divergencia radial con la disposición paralela asociada al plano, observar la simetría del hilo y de la esfera, y analizar el caso de no cruce. Responder las preguntas de indagación de la Pestaña 2.</li>
-          <li><strong>Síntesis y autoevaluación (15 min):</strong> Realizar una puesta en común breve sobre las propiedades generales de las líneas de campo y resolver la autoevaluación de la Pestaña 3 (escala 0 a 10), revisando las explicaciones de cada ítem.</li>
+          <li><strong>Exploración libre del espacio 3D (10 min):</strong> Pedir a los estudiantes que giren la escena en 3D y observen cómo cambian las proyecciones de la carga puntual, el hilo, el plano y la esfera.</li>
+          <li><strong>Indagación en la Pestaña 1 (15 min):</strong> Comparar el sentido de las líneas al alternar entre positiva (+) y negativa (−) y activar la tangente geométrica.</li>
+          <li><strong>Contraste y no cruce en la Pestaña 2 (15 min):</strong> Observar la divergencia radial frente al paralelismo perpendicular al plano, la simetría alrededor del hilo, el modelo de esfera y la regla de no cruce.</li>
+          <li><strong>Autoevaluación en la Pestaña 3 (15 min):</strong> Resolver las preguntas en escala 0 a 10 y discutir en grupo las explicaciones de cada respuesta.</li>
         </ol>
       </div>
     </div>
   </div>
 
   <script>
-    // Estado global del simulador
     const state = {
       dark: false,
       dist: "puntual",
-      sign: 1, // 1 = positiva, -1 = negativa
-      densityLevel: 2, // 1 = baja, 2 = media, 3 = alta
+      sign: 1,
+      rot1Deg: 35,
+      densityLevel: 2,
       showArrows: true,
       showTangent: false,
       scene: "radial_vs_uniforme",
+      rot2Deg: 30,
       posLevel: 2,
       showRefAxis: true
     };
@@ -715,135 +729,135 @@
     const INQUIRY_T1 = [
       {
         id: "q1_t1",
-        q: "1. Al cambiar una distribución (puntual, hilo, plano o esfera) de positiva a negativa, ¿qué ocurre con el sentido de las líneas de campo?",
+        q: "1. Al girar la escena en 3D y cambiar una distribución (puntual, hilo, plano o esfera) de positiva a negativa, ¿qué cambia en las líneas de campo?",
         opts: [
-          "Se invierte: pasan de salir o alejarse de la distribución a orientarse hacia ella (entrantes).",
-          "Se mantiene igual, porque el sentido de las líneas no depende del signo de la distribución.",
-          "Las líneas desaparecen por completo cuando la distribución es negativa.",
-          "Las líneas pasan a formar círculos cerrados alrededor de la distribución."
+          "El sentido de recorrido: pasan de salir o alejarse de la distribución a orientarse hacia ella.",
+          "La forma tridimensional del cuerpo cargado, que pasa de esfera a plano.",
+          "Las líneas dejan de existir en todo el espacio tridimensional.",
+          "El sentido deja de depender de si la distribución es positiva o negativa."
         ],
         ans: 0,
-        exp: "Cualitativamente, las líneas de campo se orientan saliendo de distribuciones positivas y entrando o dirigiéndose hacia distribuciones negativas."
+        exp: "El signo de la distribución determina el sentido de las líneas: salientes en distribuciones positivas y entrantes en distribuciones negativas."
       },
       {
         id: "q2_t1",
-        q: "2. En la distribución en plano (vista de canto), ¿cómo se disponen las líneas de campo en la zona central alejada de los bordes?",
+        q: "2. Al observar el plano cargado en el espacio 3D, ¿cómo se orientan las líneas de campo respecto a la superficie del plano?",
         opts: [
-          "Rectas paralelas entre sí y perpendiculares al plano, con igual separación relativa.",
-          "Curvas cerradas que rodean el plano de arriba hacia abajo.",
-          "Radialmente desde un único punto central del plano.",
-          "Inclinadas a 45° formando un patrón en zigzag."
+          "Perpendiculares a la superficie del plano en ambos lados, manteniéndose paralelas entre sí.",
+          "Paralelas a la superficie del plano, girando en círculos sobre él.",
+          "Convergiendo hacia un único punto ubicado muy lejos del plano.",
+          "Únicamente hacia un lado, sin existencia al otro lado del plano."
         ],
         ans: 0,
-        exp: "En un plano extenso visto de canto, las líneas de campo se representan como rectas paralelas perpendiculares al plano, separadas de manera uniforme en la región central."
+        exp: "En un plano cargado, las líneas de campo se disponen perpendiculares a su superficie y paralelas entre sí a ambos lados."
       },
       {
         id: "q3_t1",
-        q: "3. Cuando activás la tangente geométrica sobre una línea curva o radial, ¿qué representa esa recta respecto a la línea?",
+        q: "3. Cuando activás la recta tangente sobre una línea de campo en 3D, ¿qué idea geométrica aporta?",
         opts: [
-          "La orientación tangencial local de la línea de campo en ese punto.",
-          "La trayectoria obligatoria que seguirá cualquier objeto cercano.",
-          "Una línea que corta perpendicularmente a todas las demás líneas.",
-          "El borde físico de la distribución de carga."
+          "Muestra la orientación local de la línea de campo en el punto marcado.",
+          "Indica el borde exterior hasta donde llega el espacio tridimensional.",
+          "Representa una línea que corta a todas las demás líneas del dibujo.",
+          "Muestra la posición de una carga colocada dentro de la distribución."
         ],
         ans: 0,
-        exp: "En cada punto de una línea de campo, la recta tangente indica la dirección local de la línea en ese lugar."
+        exp: "La tangente en un punto indica la dirección local de la línea de campo en ese lugar del espacio."
       }
     ];
 
     const INQUIRY_T2 = [
       {
         id: "q1_t2",
-        q: "1. En una carga puntual o esfera con líneas radiales, ¿qué se observa al alejarse del centro en el plano del dibujo?",
+        q: "1. Al alejarte del centro en una distribución radial en 3D (como una carga puntual o una esfera), ¿qué ocurre con la separación entre líneas contiguas?",
         opts: [
-          "Las líneas se van separando entre sí, disminuyendo su densidad espacial relativa.",
-          "Las líneas se juntan cada vez más a medida que aumenta la distancia al centro.",
-          "Las líneas se vuelven paralelas y equidistantes en todo el espacio.",
-          "Las líneas cambian de sentido al pasar la mitad del lienzo."
+          "Aumenta: las líneas se abren al alejarse del centro en el espacio.",
+          "Disminuye: las líneas se van juntando cada vez más lejos del centro.",
+          "Permanece idéntica en todas las esferas concéntricas imaginarias.",
+          "Se anula por completo a partir de cierta distancia."
         ],
         ans: 0,
-        exp: "Al alejarse radialmente de una carga puntual o esfera, las líneas divergentes ocupan un contorno mayor y quedan más separadas entre sí."
+        exp: "Al crecer la distancia desde el centro, las líneas radiales divergentes quedan más separadas entre sí en el espacio."
       },
       {
         id: "q2_t2",
-        q: "2. ¿Por qué dos líneas de campo eléctrico nunca pueden cortarse entre sí?",
+        q: "2. En el análisis cualitativo de líneas de campo en 3D, ¿por qué dos líneas no pueden cruzarse?",
         opts: [
-          "Porque en el punto de corte habría dos orientaciones distintas al mismo tiempo para el campo.",
-          "Porque las líneas de campo se repelen como imanes de igual polo.",
-          "Porque las líneas solo existen en pares paralelos.",
-          "Porque el corte ocurre solo si la distribución es neutra."
+          "Porque en el punto de cruce habría dos orientaciones distintas al mismo tiempo para el campo.",
+          "Porque las líneas se atraen y se fusionan en una sola línea gruesa.",
+          "Porque las líneas solo pueden cruzarse si el plano gira más de 45°.",
+          "Porque el cruce ocurre únicamente alrededor de un hilo."
         ],
         ans: 0,
-        exp: "Si dos líneas se cruzaran en un punto, quedarían definidas dos orientaciones diferentes en un mismo lugar, lo cual es incompatible con la unicidad del campo en el punto."
+        exp: "Dos líneas que se cortaran definirían dos orientaciones distintas en un mismo punto, lo cual no ocurre para el campo en ese lugar."
       }
     ];
 
     const EVAL_BANK = [
       {
-        q: "1. Respecto a una distribución puntual positiva, las líneas de campo se representan como:",
+        q: "1. En una distribución puntual positiva en el espacio 3D, las líneas de campo se orientan:",
         opts: [
-          "Rectas radiales que salen hacia afuera de la carga.",
-          "Rectas radiales que entran hacia el centro de la carga.",
-          "Líneas paralelas horizontales en todo el espacio.",
-          "Circunferencias concéntricas cerradas centradas en la carga."
+          "Radialmente hacia afuera de la carga puntual.",
+          "Radialmente hacia adentro, llegando al punto de carga.",
+          "En círculos cerrados alrededor de un eje vertical.",
+          "Solo en una dirección horizontal fija."
         ],
         ans: 0,
-        exp: "Una carga puntual positiva presenta líneas radiales salientes que se abren al alejarse."
+        exp: "Una distribución puntual positiva presenta líneas radiales salientes en el espacio."
       },
       {
-        q: "2. En la vista transversal de un hilo cargado, las líneas de campo en un plano perpendicular al hilo se disponen:",
+        q: "2. Al observar un hilo cargado en 3D, las líneas de campo alrededor del hilo se disponen:",
         opts: [
-          "Radialmente alrededor del eje del hilo, saliendo si es positivo o entrando si es negativo.",
-          "Únicamente paralelas al eje longitudinal del hilo.",
-          "Formando espirales cerradas alrededor del hilo.",
-          "Concentradas solo en un lado del hilo."
+          "Radialmente hacia afuera o hacia adentro alrededor del eje del hilo, según su signo.",
+          "Únicamente pegadas a lo largo del hilo sin separarse en el espacio.",
+          "Formando anillos cerrados sin inicio ni fin alrededor del hilo.",
+          "Solo en la parte superior del hilo."
         ],
         ans: 0,
-        exp: "Por simetría cilíndrica, en una sección transversal las líneas parten o llegan radialmente respecto al hilo."
+        exp: "Alrededor de un hilo cargado, las líneas se orientan radialmente respecto al eje del hilo, saliendo si es positivo o entrando si es negativo."
       },
       {
-        q: "3. ¿Qué caracteriza cualitativamente el trazado de líneas de campo frente a un plano cargado (lejos de los bordes)?",
+        q: "3. Frente a un plano cargado en el espacio 3D, las líneas de campo se representan como:",
         opts: [
-          "Líneas rectas paralelas entre sí y perpendiculares al plano.",
-          "Líneas que convergen en un solo punto frente al plano.",
-          "Líneas curvas que siempre regresan al mismo punto del plano.",
-          "Ausencia de líneas a ambos lados del plano."
+          "Líneas rectas paralelas entre sí y perpendiculares a la superficie del plano.",
+          "Líneas curvas que rodean el plano como anillos.",
+          "Líneas que salen desde un único punto central del espacio.",
+          "Líneas inclinadas que se cruzan a cierta distancia del plano."
         ],
         ans: 0,
-        exp: "Frente a un plano cargado, las líneas de campo son rectas paralelas perpendiculares a la superficie del plano."
+        exp: "Un plano cargado presenta líneas perpendiculares a su superficie y paralelas entre sí."
       },
       {
-        q: "4. En el modelo de una esfera conductora cargada en equilibrio electrostático, ¿cómo se ven las líneas de campo en su interior?",
+        q: "4. En el modelo de esfera conductora cargada en equilibrio representada en 3D, ¿qué se observa en su interior?",
         opts: [
           "No hay líneas de campo en el interior; las líneas se observan en el exterior.",
-          "Hay líneas muy juntas cruzando todo el interior en diagonal.",
-          "Las líneas forman remolinos cerrados dentro de la esfera.",
-          "Las líneas entran por un lado y salen por el otro atravesando el centro."
+          "Líneas paralelas atravesando todo el interior de lado a lado.",
+          "Líneas radiales convergentes hacia el centro exacto de la esfera.",
+          "Una red de líneas cruzadas dentro de la esfera."
         ],
         ans: 0,
-        exp: "En una esfera conductora en equilibrio electrostático, no existen líneas de campo en su interior; el campo se manifiesta exteriormente."
+        exp: "En una esfera conductora en equilibrio no se representan líneas en el interior; el trazado exterior es radial."
       },
       {
-        q: "5. Al comparar una zona donde las líneas de campo están más próximas entre sí con otra donde están más separadas, cualitativamente:",
+        q: "5. Al comparar una región donde las líneas están más cercanas entre sí con otra donde están más separadas:",
         opts: [
-          "Donde las líneas están más juntas hay mayor densidad de líneas de campo.",
-          "Donde las líneas están más separadas hay mayor densidad de líneas de campo.",
-          "La densidad de líneas es siempre igual en cualquier región del dibujo.",
-          "La proximidad de las líneas indica el signo de la carga."
+          "Donde están más próximas hay mayor densidad espacial de líneas de campo.",
+          "Donde están más separadas hay mayor densidad espacial de líneas de campo.",
+          "La densidad de líneas no cambia nunca al cambiar la separación.",
+          "La separación entre líneas indica si la carga es positiva o negativa."
         ],
         ans: 0,
-        exp: "Una menor separación entre líneas contiguas corresponde a una mayor densidad espacial de líneas de campo."
+        exp: "Una menor separación entre líneas indica mayor densidad espacial de líneas de campo."
       },
       {
-        q: "6. En este simulador previo al análisis cuantitativo, ¿qué aspecto se estudia de las líneas de campo?",
+        q: "6. ¿Cuál es el objetivo de este simulador en esta etapa previa de 3.º EMS?",
         opts: [
-          "Su geometría, sentido, simetría, densidad espacial relativa y regla de no cruce.",
-          "El cálculo de fuerzas sobre cargas colocadas en el campo y módulos numéricos.",
-          "La velocidad de partículas cargadas aceleradas en un circuito.",
-          "La relación cuantitativa entre potencial y trabajo mecánico."
+          "Analizar cualitativamente la geometría, el sentido, la simetría y el no cruce de las líneas de campo.",
+          "Calcular valores numéricos de fuerzas sobre cargas ubicadas en el campo.",
+          "Resolver ecuaciones de circuitos eléctricos y resistencias.",
+          "Analizar el movimiento de cargas colocadas dentro de cada distribución."
         ],
         ans: 0,
-        exp: "El propósito del simulador es el análisis cualitativo de las líneas de campo eléctrico en distribuciones básicas."
+        exp: "Este simulador está orientado exclusivamente al análisis cualitativo de las líneas de campo eléctrico."
       }
     ];
 
@@ -909,19 +923,45 @@
       updateTab1();
     }
 
+    function syncRotFromSlider(val) {
+      state.rot1Deg = parseInt(val, 10);
+      document.getElementById("rot3d-readout").textContent = state.rot1Deg + "°";
+      drawTab1();
+    }
+
     function getCSS(varName) {
       return getComputedStyle(document.body).getPropertyValue(varName).trim();
     }
 
-    function drawArrowHead(ctx, x, y, angle, color, size = 9) {
+    // Proyección 3D sencilla a coordenadas de lienzo (x, y, z -> sx, sy)
+    function project3D(x, y, z, yawRad, pitchRad, cx, cy, focal = 520) {
+      const cosY = Math.cos(yawRad);
+      const sinY = Math.sin(yawRad);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      const cosP = Math.cos(pitchRad);
+      const sinP = Math.sin(pitchRad);
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+
+      const scale = focal / (focal + z2);
+      return {
+        sx: cx + x1 * scale,
+        sy: cy + y2 * scale,
+        depth: z2
+      };
+    }
+
+    function drawArrowHead(ctx, x, y, angle, color, size = 8) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.moveTo(size, 0);
-      ctx.lineTo(-size * 0.7, -size * 0.55);
-      ctx.lineTo(-size * 0.7, size * 0.55);
+      ctx.lineTo(-size * 0.75, -size * 0.55);
+      ctx.lineTo(-size * 0.75, size * 0.55);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -930,7 +970,7 @@
     function drawSymbolLabel(ctx, text, x, y, color) {
       ctx.save();
       ctx.fillStyle = color;
-      ctx.font = "bold italic 17px Georgia, serif";
+      ctx.font = "bold italic 16px Georgia, serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(text, x, y);
@@ -942,6 +982,7 @@
       state.densityLevel = parseInt(document.getElementById("density-slider").value, 10);
       state.showArrows = document.getElementById("chk-arrows").checked;
       state.showTangent = document.getElementById("chk-tangent").checked;
+      document.getElementById("rot3d-readout").textContent = state.rot1Deg + "°";
 
       const labels = { 1: "Baja", 2: "Media", 3: "Alta" };
       document.getElementById("density-readout").textContent = labels[state.densityLevel];
@@ -952,14 +993,14 @@
         : "hacia adentro (acercándose a la distribución)";
 
       const infoMap = {
-        puntual: `<strong>Carga puntual (${signWord}):</strong> Las líneas son rectas radiales que parten del centro y se separan al alejarse. Su sentido es ${senseWord}.`,
-        hilo: `<strong>Hilo cargado en vista transversal (${signWord}):</strong> El círculo central representa el corte del hilo; las líneas se disponen radialmente en el plano perpendicular con sentido ${senseWord}.`,
-        plano: `<strong>Plano cargado en vista de canto (${signWord}):</strong> La franja vertical representa el plano visto de canto; las líneas son rectas paralelas perpendiculares al plano, orientadas ${senseWord}.`,
-        esfera: `<strong>Esfera cargada en corte transversal (${signWord}):</strong> En el exterior las líneas son radiales y se orientan ${senseWord}; en el interior de una esfera conductora en equilibrio no se trazan líneas.`
+        puntual: `<strong>Carga puntual en 3D (${signWord}):</strong> Las líneas salen o entran radialmente en todas las direcciones del espacio tridimensional con sentido ${senseWord}.`,
+        hilo: `<strong>Hilo cargado en 3D (${signWord}):</strong> El eje muestra el hilo en perspectiva 3D; las líneas se disponen radialmente alrededor del hilo con sentido ${senseWord}.`,
+        plano: `<strong>Plano cargado en 3D (${signWord}):</strong> La lámina inclinada muestra el plano en perspectiva 3D; las líneas salen o entran perpendiculares a su superficie con sentido ${senseWord}.`,
+        esfera: `<strong>Esfera cargada en 3D (${signWord}):</strong> La esfera tridimensional presenta líneas radiales exteriores con sentido ${senseWord} y sin líneas en su interior.`
       };
 
       document.getElementById("t1-description").innerHTML = infoMap[state.dist] +
-        `<ul><li><strong>No cruce:</strong> Ninguna línea corta a otra.</li><li><strong>Tangencia:</strong> Una recta tangente indica la orientación local de la línea.</li></ul>`;
+        `<ul><li><strong>Exploración 3D:</strong> Podés arrastrar directamente sobre el dibujo o mover el ángulo de rotación.</li><li><strong>No cruce:</strong> Ninguna línea corta a otra en el espacio.</li></ul>`;
 
       drawTab1();
     }
@@ -970,7 +1011,7 @@
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
-      const cy = h / 2;
+      const cy = h / 2 + 8;
 
       const bg = getCSS("--canvas-bg");
       const grid = getCSS("--grid-line");
@@ -979,222 +1020,339 @@
       const posCol = getCSS("--pos");
       const negCol = getCSS("--neg");
       const chargeCol = state.sign === 1 ? posCol : negCol;
-      const symText = state.sign === 1 ? "+Q" : "−Q";
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Cuadrícula sutil de referencia espacial
+      // Piso de referencia tridimensional sutil
+      const yaw = (state.rot1Deg * Math.PI) / 180;
+      const pitch = 0.34;
       ctx.strokeStyle = grid;
       ctx.lineWidth = 1;
-      for (let x = 40; x < w; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      for (let g = -150; g <= 150; g += 50) {
+        const a = project3D(g, 95, -150, yaw, pitch, cx, cy);
+        const b = project3D(g, 95, 150, yaw, pitch, cx, cy);
+        ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+
+        const c = project3D(-150, 95, g, yaw, pitch, cx, cy);
+        const d = project3D(150, 95, g, yaw, pitch, cx, cy);
+        ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
       }
-      for (let y = 40; y < h; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
 
-      const counts = { 1: 8, 2: 12, 3: 16 };
-      const nLines = counts[state.densityLevel];
+      const nDirs = state.densityLevel === 1 ? 8 : state.densityLevel === 2 ? 12 : 16;
 
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 2;
+      if (state.dist === "puntual") {
+        // Direcciones distribuidas en 3D usando espiral esférica
+        const rIn = 12;
+        const rOut = 125;
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-      if (state.dist === "puntual" || state.dist === "hilo") {
-        const rStart = state.dist === "puntual" ? 18 : 26;
-        const rEnd = 185;
-        for (let i = 0; i < nLines; i++) {
-          const ang = (i * 2 * Math.PI) / nLines;
-          const x1 = cx + rStart * Math.cos(ang);
-          const y1 = cy + rStart * Math.sin(ang);
-          const x2 = cx + rEnd * Math.cos(ang);
-          const y2 = cy + rEnd * Math.sin(ang);
+        for (let i = 0; i < nDirs; i++) {
+          const t = (i + 0.5) / nDirs;
+          const yUnit = 1 - 2 * t;
+          const radXZ = Math.sqrt(Math.max(0, 1 - yUnit * yUnit));
+          const theta = i * goldenAngle;
+          const dx = Math.cos(theta) * radXZ;
+          const dy = yUnit;
+          const dz = Math.sin(theta) * radXZ;
 
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
+          const pStart = project3D(dx * rIn, dy * rIn, dz * rIn, yaw, pitch, cx, cy);
+          const pEnd = project3D(dx * rOut, dy * rOut, dz * rOut, yaw, pitch, cx, cy);
 
-          if (state.showArrows) {
-            const rMid = (rStart + rEnd) * 0.56;
-            const mx = cx + rMid * Math.cos(ang);
-            const my = cy + rMid * Math.sin(ang);
-            const arrowAngle = state.sign === 1 ? ang : ang + Math.PI;
-            drawArrowHead(ctx, mx, my, arrowAngle, lineCol, 8);
-          }
-        }
-
-        if (state.dist === "puntual") {
-          ctx.fillStyle = chargeCol;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 12, 0, Math.PI * 2);
-          ctx.fill();
-          drawSymbolLabel(ctx, symText, cx, cy - 26, chargeCol);
-        } else {
-          ctx.fillStyle = chargeCol;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = bg;
+          ctx.strokeStyle = lineCol;
           ctx.lineWidth = 2;
-          ctx.stroke();
-          drawSymbolLabel(ctx, "hilo", cx, cy - 38, chargeCol);
-        }
-
-        if (state.showTangent) {
-          const angT = Math.PI / 4;
-          const rT = 135;
-          const tx = cx + rT * Math.cos(angT);
-          const ty = cy + rT * Math.sin(angT);
-          const tangAngle = angT + Math.PI / 2;
-          ctx.save();
-          ctx.strokeStyle = tangCol;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([6, 4]);
           ctx.beginPath();
-          ctx.moveTo(tx - 45 * Math.cos(tangAngle), ty - 45 * Math.sin(tangAngle));
-          ctx.lineTo(tx + 45 * Math.cos(tangAngle), ty + 45 * Math.sin(tangAngle));
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.fillStyle = tangCol;
-          ctx.beginPath();
-          ctx.arc(tx, ty, 5, 0, Math.PI * 2);
-          ctx.fill();
-          drawSymbolLabel(ctx, "P", tx + 16, ty - 14, tangCol);
-        }
-      } else if (state.dist === "plano") {
-        const planeX = cx;
-        const planeTop = 45;
-        const planeBot = h - 45;
-
-        // Líneas perpendiculares a izquierda y derecha
-        const yStep = (planeBot - planeTop - 30) / Math.max(1, nLines / 2 - 1);
-        const halfCount = Math.floor(nLines / 2);
-
-        for (let i = 0; i < halfCount; i++) {
-          const y = planeTop + 20 + (halfCount === 1 ? (planeBot - planeTop - 40) / 2 : (i * (planeBot - planeTop - 40)) / (halfCount - 1));
-
-          // Lado derecho
-          ctx.beginPath();
-          ctx.moveTo(planeX + 8, y);
-          ctx.lineTo(planeX + 225, y);
+          ctx.moveTo(pStart.sx, pStart.sy);
+          ctx.lineTo(pEnd.sx, pEnd.sy);
           ctx.stroke();
 
           if (state.showArrows) {
-            const arrAngR = state.sign === 1 ? 0 : Math.PI;
-            drawArrowHead(ctx, planeX + 125, y, arrAngR, lineCol, 8);
+            const rMid = (rIn + rOut) * 0.62;
+            const pA = project3D(dx * (rMid - 8), dy * (rMid - 8), dz * (rMid - 8), yaw, pitch, cx, cy);
+            const pB = project3D(dx * (rMid + 8), dy * (rMid + 8), dz * (rMid + 8), yaw, pitch, cx, cy);
+            const ang2D = state.sign === 1
+              ? Math.atan2(pB.sy - pA.sy, pB.sx - pA.sx)
+              : Math.atan2(pA.sy - pB.sy, pA.sx - pB.sx);
+            const pMid = project3D(dx * rMid, dy * rMid, dz * rMid, yaw, pitch, cx, cy);
+            drawArrowHead(ctx, pMid.sx, pMid.sy, ang2D, lineCol, 8);
           }
 
-          // Lado izquierdo
-          ctx.beginPath();
-          ctx.moveTo(planeX - 8, y);
-          ctx.lineTo(planeX - 225, y);
-          ctx.stroke();
-
-          if (state.showArrows) {
-            const arrAngL = state.sign === 1 ? Math.PI : 0;
-            drawArrowHead(ctx, planeX - 125, y, arrAngL, lineCol, 8);
+          if (state.showTangent && i === 1) {
+            const pT = project3D(dx * 92, dy * 92, dz * 92, yaw, pitch, cx, cy);
+            const pPerp1 = project3D(dx * 92 - dz * 34, dy * 92 + 12, dz * 92 + dx * 34, yaw, pitch, cx, cy);
+            const pPerp2 = project3D(dx * 92 + dz * 34, dy * 92 - 12, dz * 92 - dx * 34, yaw, pitch, cx, cy);
+            ctx.save();
+            ctx.strokeStyle = tangCol;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(pPerp1.sx, pPerp1.sy);
+            ctx.lineTo(pPerp2.sx, pPerp2.sy);
+            ctx.stroke();
+            ctx.restore();
+            drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
           }
         }
 
-        // Plano visto de canto
+        const pCenter = project3D(0, 0, 0, yaw, pitch, cx, cy);
         ctx.fillStyle = chargeCol;
-        ctx.fillRect(planeX - 6, planeTop, 12, planeBot - planeTop);
-        drawSymbolLabel(ctx, "plano", planeX, planeTop - 18, chargeCol);
+        ctx.beginPath();
+        ctx.arc(pCenter.sx, pCenter.sy, 11, 0, Math.PI * 2);
+        ctx.fill();
+        drawSymbolLabel(ctx, state.sign === 1 ? "+Q" : "−Q", pCenter.sx, pCenter.sy - 24, chargeCol);
+
+      } else if (state.dist === "hilo") {
+        // Hilo vertical en el espacio 3D con anillos de líneas radiales
+        const halfLen = 115;
+        const rLine = 105;
+        const levels = [-65, 0, 65];
+        const radialCount = state.densityLevel === 1 ? 6 : state.densityLevel === 2 ? 8 : 10;
+
+        levels.forEach(yLevel => {
+          for (let k = 0; k < radialCount; k++) {
+            const phi = (k * 2 * Math.PI) / radialCount;
+            const dx = Math.cos(phi);
+            const dz = Math.sin(phi);
+
+            const p1 = project3D(dx * 8, yLevel, dz * 8, yaw, pitch, cx, cy);
+            const p2 = project3D(dx * rLine, yLevel, dz * rLine, yaw, pitch, cx, cy);
+
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(p1.sx, p1.sy);
+            ctx.lineTo(p2.sx, p2.sy);
+            ctx.stroke();
+
+            if (state.showArrows && yLevel === 0) {
+              const pA = project3D(dx * 52, yLevel, dz * 52, yaw, pitch, cx, cy);
+              const pB = project3D(dx * 68, yLevel, dz * 68, yaw, pitch, cx, cy);
+              const ang2D = state.sign === 1
+                ? Math.atan2(pB.sy - pA.sy, pB.sx - pA.sx)
+                : Math.atan2(pA.sy - pB.sy, pA.sx - pB.sx);
+              drawArrowHead(ctx, (pA.sx + pB.sx) / 2, (pA.sy + pB.sy) / 2, ang2D, lineCol, 7);
+            }
+          }
+        });
+
+        const pTop = project3D(0, -halfLen, 0, yaw, pitch, cx, cy);
+        const pBot = project3D(0, halfLen, 0, yaw, pitch, cx, cy);
+        ctx.strokeStyle = chargeCol;
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(pTop.sx, pTop.sy);
+        ctx.lineTo(pBot.sx, pBot.sy);
+        ctx.stroke();
+        drawSymbolLabel(ctx, "hilo", pTop.sx, pTop.sy - 20, chargeCol);
 
         if (state.showTangent) {
-          const py = cy - 45;
-          const px = planeX + 125;
+          const pT = project3D(78, 0, 40, yaw, pitch, cx, cy);
           ctx.save();
           ctx.strokeStyle = tangCol;
           ctx.lineWidth = 2.5;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
-          ctx.moveTo(px, py - 42);
-          ctx.lineTo(px, py + 42);
+          ctx.moveTo(pT.sx, pT.sy - 36);
+          ctx.lineTo(pT.sx, pT.sy + 36);
           ctx.stroke();
           ctx.restore();
-
-          ctx.fillStyle = tangCol;
-          ctx.beginPath();
-          ctx.arc(px, py, 5, 0, Math.PI * 2);
-          ctx.fill();
-          drawSymbolLabel(ctx, "P", px + 14, py - 14, tangCol);
+          drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
         }
-      } else if (state.dist === "esfera") {
-        const sphereR = 62;
-        const rEnd = 195;
 
-        for (let i = 0; i < nLines; i++) {
-          const ang = (i * 2 * Math.PI) / nLines;
-          const x1 = cx + sphereR * Math.cos(ang);
-          const y1 = cy + sphereR * Math.sin(ang);
-          const x2 = cx + rEnd * Math.cos(ang);
-          const y2 = cy + rEnd * Math.sin(ang);
+      } else if (state.dist === "plano") {
+        // Lámina plana en el espacio 3D (plano y-z, normal en x)
+        const halfY = 90;
+        const halfZ = 95;
+        const nRows = state.densityLevel === 1 ? 2 : state.densityLevel === 2 ? 3 : 4;
+        const nCols = state.densityLevel === 1 ? 2 : state.densityLevel === 2 ? 3 : 4;
+        const lineLen = 95;
 
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.stroke();
+        for (let r = 0; r < nRows; r++) {
+          const yPos = -halfY + 25 + (nRows === 1 ? 0 : (r * (2 * halfY - 50)) / (nRows - 1));
+          for (let c = 0; c < nCols; c++) {
+            const zPos = -halfZ + 25 + (nCols === 1 ? 0 : (c * (2 * halfZ - 50)) / (nCols - 1));
 
-          if (state.showArrows) {
-            const rMid = (sphereR + rEnd) * 0.54;
-            const mx = cx + rMid * Math.cos(ang);
-            const my = cy + rMid * Math.sin(ang);
-            const arrowAngle = state.sign === 1 ? ang : ang + Math.PI;
-            drawArrowHead(ctx, mx, my, arrowAngle, lineCol, 8);
+            // Lado +x
+            const p0R = project3D(0, yPos, zPos, yaw, pitch, cx, cy);
+            const p1R = project3D(lineLen, yPos, zPos, yaw, pitch, cx, cy);
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(p0R.sx, p0R.sy); ctx.lineTo(p1R.sx, p1R.sy); ctx.stroke();
+
+            // Lado -x
+            const p0L = project3D(0, yPos, zPos, yaw, pitch, cx, cy);
+            const p1L = project3D(-lineLen, yPos, zPos, yaw, pitch, cx, cy);
+            ctx.beginPath(); ctx.moveTo(p0L.sx, p0L.sy); ctx.lineTo(p1L.sx, p1L.sy); ctx.stroke();
+
+            if (state.showArrows) {
+              const pMidR = project3D(lineLen * 0.6, yPos, zPos, yaw, pitch, cx, cy);
+              const pEndR = project3D(lineLen * 0.8, yPos, zPos, yaw, pitch, cx, cy);
+              const angR = state.sign === 1
+                ? Math.atan2(pEndR.sy - pMidR.sy, pEndR.sx - pMidR.sx)
+                : Math.atan2(pMidR.sy - pEndR.sy, pMidR.sx - pEndR.sx);
+              drawArrowHead(ctx, pMidR.sx, pMidR.sy, angR, lineCol, 7);
+
+              const pMidL = project3D(-lineLen * 0.6, yPos, zPos, yaw, pitch, cx, cy);
+              const pEndL = project3D(-lineLen * 0.8, yPos, zPos, yaw, pitch, cx, cy);
+              const angL = state.sign === 1
+                ? Math.atan2(pEndL.sy - pMidL.sy, pEndL.sx - pMidL.sx)
+                : Math.atan2(pMidL.sy - pEndL.sy, pMidL.sx - pEndL.sx);
+              drawArrowHead(ctx, pMidL.sx, pMidL.sy, angL, lineCol, 7);
+            }
           }
         }
 
-        // Esfera dibujada como corte circular
-        ctx.fillStyle = state.sign === 1 ? "rgba(220, 38, 38, 0.16)" : "rgba(37, 99, 235, 0.16)";
+        // Contorno de la lámina plana en 3D
+        const c1 = project3D(0, -halfY, -halfZ, yaw, pitch, cx, cy);
+        const c2 = project3D(0, -halfY, halfZ, yaw, pitch, cx, cy);
+        const c3 = project3D(0, halfY, halfZ, yaw, pitch, cx, cy);
+        const c4 = project3D(0, halfY, -halfZ, yaw, pitch, cx, cy);
+
+        ctx.fillStyle = state.sign === 1 ? "rgba(220, 38, 38, 0.18)" : "rgba(37, 99, 235, 0.18)";
         ctx.strokeStyle = chargeCol;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+        ctx.moveTo(c1.sx, c1.sy);
+        ctx.lineTo(c2.sx, c2.sy);
+        ctx.lineTo(c3.sx, c3.sy);
+        ctx.lineTo(c4.sx, c4.sy);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        drawSymbolLabel(ctx, symText, cx, cy, chargeCol);
+        drawSymbolLabel(ctx, "plano", c1.sx, c1.sy - 16, chargeCol);
 
         if (state.showTangent) {
-          const angT = -Math.PI / 5;
-          const rT = 135;
-          const tx = cx + rT * Math.cos(angT);
-          const ty = cy + rT * Math.sin(angT);
-          const tangAngle = angT + Math.PI / 2;
+          const pT = project3D(55, -20, 20, yaw, pitch, cx, cy);
           ctx.save();
           ctx.strokeStyle = tangCol;
           ctx.lineWidth = 2.5;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
-          ctx.moveTo(tx - 45 * Math.cos(tangAngle), ty - 45 * Math.sin(tangAngle));
-          ctx.lineTo(tx + 45 * Math.cos(tangAngle), ty + 45 * Math.sin(tangAngle));
+          ctx.moveTo(pT.sx, pT.sy - 36);
+          ctx.lineTo(pT.sx, pT.sy + 36);
           ctx.stroke();
           ctx.restore();
+          drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
+        }
 
-          ctx.fillStyle = tangCol;
+      } else if (state.dist === "esfera") {
+        // Esfera en 3D con líneas radiales exteriores y sin líneas interiores
+        const rSphere = 56;
+        const rOut = 135;
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+        for (let i = 0; i < nDirs; i++) {
+          const t = (i + 0.5) / nDirs;
+          const yUnit = 1 - 2 * t;
+          const radXZ = Math.sqrt(Math.max(0, 1 - yUnit * yUnit));
+          const theta = i * goldenAngle;
+          const dx = Math.cos(theta) * radXZ;
+          const dy = yUnit;
+          const dz = Math.sin(theta) * radXZ;
+
+          const pStart = project3D(dx * rSphere, dy * rSphere, dz * rSphere, yaw, pitch, cx, cy);
+          const pEnd = project3D(dx * rOut, dy * rOut, dz * rOut, yaw, pitch, cx, cy);
+
+          ctx.strokeStyle = lineCol;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(tx, ty, 5, 0, Math.PI * 2);
-          ctx.fill();
-          drawSymbolLabel(ctx, "P", tx + 16, ty - 12, tangCol);
+          ctx.moveTo(pStart.sx, pStart.sy);
+          ctx.lineTo(pEnd.sx, pEnd.sy);
+          ctx.stroke();
+
+          if (state.showArrows) {
+            const rMid = (rSphere + rOut) * 0.58;
+            const pA = project3D(dx * (rMid - 7), dy * (rMid - 7), dz * (rMid - 7), yaw, pitch, cx, cy);
+            const pB = project3D(dx * (rMid + 7), dy * (rMid + 7), dz * (rMid + 7), yaw, pitch, cx, cy);
+            const ang2D = state.sign === 1
+              ? Math.atan2(pB.sy - pA.sy, pB.sx - pA.sx)
+              : Math.atan2(pA.sy - pB.sy, pA.sx - pB.sx);
+            const pMid = project3D(dx * rMid, dy * rMid, dz * rMid, yaw, pitch, cx, cy);
+            drawArrowHead(ctx, pMid.sx, pMid.sy, ang2D, lineCol, 8);
+          }
+        }
+
+        const pCenter = project3D(0, 0, 0, yaw, pitch, cx, cy);
+        ctx.fillStyle = state.sign === 1 ? "rgba(220, 38, 38, 0.22)" : "rgba(37, 99, 235, 0.22)";
+        ctx.strokeStyle = chargeCol;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(pCenter.sx, pCenter.sy, rSphere * 0.92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ecuador en perspectiva 3D
+        ctx.save();
+        ctx.strokeStyle = chargeCol;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let a = 0; a <= 36; a++) {
+          const ang = (a * 2 * Math.PI) / 36;
+          const pt = project3D(Math.cos(ang) * rSphere * 0.92, 0, Math.sin(ang) * rSphere * 0.92, yaw, pitch, cx, cy);
+          if (a === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+        drawSymbolLabel(ctx, "esfera", pCenter.sx, pCenter.sy - 14, chargeCol);
+
+        if (state.showTangent) {
+          const pT = project3D(95, -25, 25, yaw, pitch, cx, cy);
+          ctx.save();
+          ctx.strokeStyle = tangCol;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pT.sx - 24, pT.sy - 24);
+          ctx.lineTo(pT.sx + 24, pT.sy + 24);
+          ctx.stroke();
+          ctx.restore();
+          drawSymbolLabel(ctx, "P", pT.sx + 14, pT.sy - 12, tangCol);
         }
       }
     }
 
+    // Permitir arrastrar directamente en el lienzo 3D de la Pestaña 1
+    (function enableCanvasDrag3D() {
+      const canvas = document.getElementById("canvas-t1");
+      let dragging = false;
+      let lastX = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+      });
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        state.rot1Deg = Math.max(-80, Math.min(80, state.rot1Deg + Math.round(dx * 0.45)));
+        document.getElementById("rot3d-slider").value = state.rot1Deg;
+        document.getElementById("rot3d-readout").textContent = state.rot1Deg + "°";
+        drawTab1();
+      });
+    })();
+
     function updateTab2() {
       state.scene = document.getElementById("scene-select").value;
+      state.rot2Deg = parseInt(document.getElementById("rot2-slider").value, 10);
       state.posLevel = parseInt(document.getElementById("pos-slider").value, 10);
       state.showRefAxis = document.getElementById("chk-ref-axis").checked;
 
+      document.getElementById("rot2-readout").textContent = state.rot2Deg + "°";
       const posLabels = { 1: "Zona cercana / izquierda", 2: "Zona media", 3: "Zona alejada / derecha" };
       document.getElementById("pos-readout").textContent = posLabels[state.posLevel];
 
       const descMap = {
-        radial_vs_uniforme: "<strong>Divergencia radial frente a paralelismo:</strong> En una distribución radial (izquierda) las líneas se separan al alejarse del centro; frente a un plano (derecha) se mantienen paralelas entre sí.",
-        hilo_radial: "<strong>Simetría cilíndrica del hilo:</strong> En la vista transversal, las líneas son simétricas alrededor del hilo y se separan al aumentar la distancia radial.",
-        esfera_interior_exterior: "<strong>Esfera conductora en equilibrio:</strong> En el interior no hay líneas trazadas; en el exterior parten o llegan radialmente desde la superficie.",
-        no_cruce: "<strong>Regla de no cruce:</strong> Dos líneas de campo no pueden cortarse; en cada punto existe una única tangente local."
+        radial_vs_uniforme: "<strong>Radial en 3D vs. Plano en 3D:</strong> Al alejarse radialmente las líneas se separan; frente a una lámina plana en 3D se mantienen paralelas y perpendiculares a la superficie.",
+        hilo_radial: "<strong>Hilo en el espacio 3D:</strong> Las líneas salen o entran radialmente alrededor del eje del hilo en el espacio.",
+        esfera_interior_exterior: "<strong>Esfera conductora en equilibrio en 3D:</strong> No se dibujan líneas en el interior; las líneas exteriores se orientan radialmente.",
+        no_cruce: "<strong>Regla de no cruce:</strong> Dos líneas de campo no pueden cortarse en el espacio porque no pueden coexistir dos orientaciones distintas en un mismo punto."
       };
 
       document.getElementById("t2-description").innerHTML = descMap[state.scene];
@@ -1206,6 +1364,8 @@
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
+      const yaw = (state.rot2Deg * Math.PI) / 180;
+      const pitch = 0.34;
 
       const bg = getCSS("--canvas-bg");
       const lineCol = getCSS("--line-color");
@@ -1217,157 +1377,191 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 2;
-
       if (state.scene === "radial_vs_uniforme") {
-        // Mitad izquierda: radial
-        const lx = 175;
-        const ly = h / 2;
+        // Izquierda: distribución radial en 3D
+        const cxL = 175;
+        const cyL = h / 2 + 10;
         const nRad = 12;
-        for (let i = 0; i < nRad; i++) {
-          const ang = (i * 2 * Math.PI) / nRad;
-          ctx.beginPath();
-          ctx.moveTo(lx + 14 * Math.cos(ang), ly + 14 * Math.sin(ang));
-          ctx.lineTo(lx + 135 * Math.cos(ang), ly + 135 * Math.sin(ang));
-          ctx.stroke();
-          drawArrowHead(ctx, lx + 85 * Math.cos(ang), ly + 85 * Math.sin(ang), ang, lineCol, 7);
-        }
-        ctx.fillStyle = posCol;
-        ctx.beginPath();
-        ctx.arc(lx, ly, 10, 0, Math.PI * 2);
-        ctx.fill();
-        drawSymbolLabel(ctx, "+Q", lx, ly - 24, posCol);
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-        // Línea divisoria central
+        for (let i = 0; i < nRad; i++) {
+          const t = (i + 0.5) / nRad;
+          const yU = 1 - 2 * t;
+          const rXZ = Math.sqrt(Math.max(0, 1 - yU * yU));
+          const th = i * goldenAngle;
+          const dx = Math.cos(th) * rXZ;
+          const dy = yU;
+          const dz = Math.sin(th) * rXZ;
+
+          const p1 = project3D(dx * 12, dy * 12, dz * 12, yaw, pitch, cxL, cyL, 480);
+          const p2 = project3D(dx * 105, dy * 105, dz * 105, yaw, pitch, cxL, cyL, 480);
+          ctx.strokeStyle = lineCol;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+
+          const pM = project3D(dx * 72, dy * 72, dz * 72, yaw, pitch, cxL, cyL, 480);
+          const pE = project3D(dx * 88, dy * 88, dz * 88, yaw, pitch, cxL, cyL, 480);
+          drawArrowHead(ctx, pM.sx, pM.sy, Math.atan2(pE.sy - pM.sy, pE.sx - pM.sx), lineCol, 7);
+        }
+
+        const pCL = project3D(0, 0, 0, yaw, pitch, cxL, cyL, 480);
+        ctx.fillStyle = posCol;
+        ctx.beginPath(); ctx.arc(pCL.sx, pCL.sy, 9, 0, Math.PI * 2); ctx.fill();
+        drawSymbolLabel(ctx, "+Q", pCL.sx, pCL.sy - 20, posCol);
+
+        // Divisor central
         ctx.save();
         ctx.strokeStyle = mutedCol;
         ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(w / 2, 24);
-        ctx.lineTo(w / 2, h - 24);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w / 2, 24); ctx.lineTo(w / 2, h - 24); ctx.stroke();
         ctx.restore();
 
-        // Mitad derecha: plano paralelo
-        const px = 435;
-        ctx.fillStyle = posCol;
-        ctx.fillRect(px - 5, 55, 10, h - 110);
-        drawSymbolLabel(ctx, "plano", px, 35, posCol);
-
-        for (let y = 85; y <= h - 85; y += 44) {
-          ctx.beginPath();
-          ctx.moveTo(px + 6, y);
-          ctx.lineTo(w - 45, y);
-          ctx.stroke();
-          drawArrowHead(ctx, px + 110, y, 0, lineCol, 7);
+        // Derecha: plano en 3D con líneas paralelas
+        const cxR = 485;
+        const cyR = h / 2 + 10;
+        for (let r = -1; r <= 1; r++) {
+          for (let c = -1; c <= 1; c++) {
+            const p0 = project3D(0, r * 42, c * 42, yaw, pitch, cxR, cyR, 480);
+            const p1 = project3D(85, r * 42, c * 42, yaw, pitch, cxR, cyR, 480);
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+            drawArrowHead(ctx, p1.sx, p1.sy, 0, lineCol, 7);
+          }
         }
+        const q1 = project3D(0, -58, -58, yaw, pitch, cxR, cyR, 480);
+        const q2 = project3D(0, -58, 58, yaw, pitch, cxR, cyR, 480);
+        const q3 = project3D(0, 58, 58, yaw, pitch, cxR, cyR, 480);
+        const q4 = project3D(0, 58, -58, yaw, pitch, cxR, cyR, 480);
+        ctx.fillStyle = "rgba(220, 38, 38, 0.16)";
+        ctx.strokeStyle = posCol;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(q1.sx, q1.sy); ctx.lineTo(q2.sx, q2.sy); ctx.lineTo(q3.sx, q3.sy); ctx.lineTo(q4.sx, q4.sy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        drawSymbolLabel(ctx, "plano", q1.sx, q1.sy - 14, posCol);
 
-        // Ventana de observación desplazable según posLevel
-        const winRadius = 26 + state.posLevel * 7;
-        const winX = state.posLevel === 1 ? lx + 55 : state.posLevel === 2 ? lx + 88 : 545;
-        const winY = ly;
+        // Ventana de observación
+        const wx = state.posLevel === 1 ? cxL + 48 : state.posLevel === 2 ? cxL + 78 : cxR + 55;
+        const wy = cyL;
         ctx.save();
         ctx.strokeStyle = accentCol;
         ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(winX, winY, winRadius, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(wx, wy, 28, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
+
       } else if (state.scene === "hilo_radial") {
         const cx = w / 2;
-        const cy = h / 2;
-        const nLines = 14;
-        for (let i = 0; i < nLines; i++) {
-          const ang = (i * 2 * Math.PI) / nLines;
-          ctx.beginPath();
-          ctx.moveTo(cx + 24 * Math.cos(ang), cy + 24 * Math.sin(ang));
-          ctx.lineTo(cx + 185 * Math.cos(ang), cy + 185 * Math.sin(ang));
-          ctx.stroke();
-          drawArrowHead(ctx, cx + 115 * Math.cos(ang), cy + 115 * Math.sin(ang), ang, lineCol, 8);
-        }
+        const cy = h / 2 + 10;
+        const radialCount = 10;
+        [-50, 0, 50].forEach(yL => {
+          for (let k = 0; k < radialCount; k++) {
+            const phi = (k * 2 * Math.PI) / radialCount;
+            const dx = Math.cos(phi);
+            const dz = Math.sin(phi);
+            const pA = project3D(dx * 8, yL, dz * 8, yaw, pitch, cx, cy);
+            const pB = project3D(dx * 105, yL, dz * 105, yaw, pitch, cx, cy);
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(pA.sx, pA.sy); ctx.lineTo(pB.sx, pB.sy); ctx.stroke();
+            if (yL === 0) {
+              const pM = project3D(dx * 65, yL, dz * 65, yaw, pitch, cx, cy);
+              const pE = project3D(dx * 82, yL, dz * 82, yaw, pitch, cx, cy);
+              drawArrowHead(ctx, pM.sx, pM.sy, Math.atan2(pE.sy - pM.sy, pE.sx - pM.sx), lineCol, 7);
+            }
+          }
+        });
 
         if (state.showRefAxis) {
+          const ax1 = project3D(0, -125, 0, yaw, pitch, cx, cy);
+          const ax2 = project3D(0, 125, 0, yaw, pitch, cx, cy);
           ctx.save();
           ctx.strokeStyle = mutedCol;
-          ctx.setLineDash([6, 5]);
-          ctx.beginPath();
-          ctx.moveTo(60, cy); ctx.lineTo(w - 60, cy);
-          ctx.moveTo(cx, 35); ctx.lineTo(cx, h - 35);
-          ctx.stroke();
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(ax1.sx, ax1.sy); ctx.lineTo(ax2.sx, ax2.sy); ctx.stroke();
           ctx.restore();
         }
 
-        ctx.fillStyle = posCol;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-        ctx.fill();
-        drawSymbolLabel(ctx, "hilo", cx, cy - 36, posCol);
+        const top = project3D(0, -95, 0, yaw, pitch, cx, cy);
+        const bot = project3D(0, 95, 0, yaw, pitch, cx, cy);
+        ctx.strokeStyle = posCol;
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(top.sx, top.sy); ctx.lineTo(bot.sx, bot.sy); ctx.stroke();
+        drawSymbolLabel(ctx, "hilo", top.sx, top.sy - 18, posCol);
 
-        const rWin = 60 + state.posLevel * 35;
-        ctx.save();
-        ctx.strokeStyle = accentCol;
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, rWin, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
       } else if (state.scene === "esfera_interior_exterior") {
         const cx = w / 2;
-        const cy = h / 2;
-        const rSphere = 68;
-        const nLines = 12;
+        const cy = h / 2 + 10;
+        const rSphere = 56;
+        const rOut = 130;
+        const nDirs = 14;
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-        for (let i = 0; i < nLines; i++) {
-          const ang = (i * 2 * Math.PI) / nLines;
-          ctx.beginPath();
-          ctx.moveTo(cx + rSphere * Math.cos(ang), cy + rSphere * Math.sin(ang));
-          ctx.lineTo(cx + 195 * Math.cos(ang), cy + 195 * Math.sin(ang));
-          ctx.stroke();
-          drawArrowHead(ctx, cx + 130 * Math.cos(ang), cy + 130 * Math.sin(ang), ang, lineCol, 8);
+        for (let i = 0; i < nDirs; i++) {
+          const t = (i + 0.5) / nDirs;
+          const yU = 1 - 2 * t;
+          const rXZ = Math.sqrt(Math.max(0, 1 - yU * yU));
+          const th = i * goldenAngle;
+          const dx = Math.cos(th) * rXZ;
+          const dy = yU;
+          const dz = Math.sin(th) * rXZ;
+
+          const p1 = project3D(dx * rSphere, dy * rSphere, dz * rSphere, yaw, pitch, cx, cy);
+          const p2 = project3D(dx * rOut, dy * rOut, dz * rOut, yaw, pitch, cx, cy);
+          ctx.strokeStyle = lineCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+
+          const pM = project3D(dx * 92, dy * 92, dz * 92, yaw, pitch, cx, cy);
+          const pE = project3D(dx * 108, dy * 108, dz * 108, yaw, pitch, cx, cy);
+          drawArrowHead(ctx, pM.sx, pM.sy, Math.atan2(pE.sy - pM.sy, pE.sx - pM.sx), lineCol, 7);
         }
 
-        ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+        const pC = project3D(0, 0, 0, yaw, pitch, cx, cy);
+        ctx.fillStyle = "rgba(220, 38, 38, 0.2)";
         ctx.strokeStyle = posCol;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rSphere, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        drawSymbolLabel(ctx, "esfera", cx, cy, posCol);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(pC.sx, pC.sy, rSphere * 0.92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        drawSymbolLabel(ctx, "esfera", pC.sx, pC.sy - 12, posCol);
+
       } else if (state.scene === "no_cruce") {
         const cx = w / 2;
-        const cy = h / 2;
+        const cy = h / 2 + 10;
 
-        // Dos líneas que se acercan y se desvían sin cortarse
+        const a1 = project3D(-130, -60, -30, yaw, pitch, cx, cy);
+        const a2 = project3D(0, -18, 0, yaw, pitch, cx, cy);
+        const a3 = project3D(130, -68, 30, yaw, pitch, cx, cy);
+
+        const b1 = project3D(-130, 60, 30, yaw, pitch, cx, cy);
+        const b2 = project3D(0, 18, 0, yaw, pitch, cx, cy);
+        const b3 = project3D(130, 68, -30, yaw, pitch, cx, cy);
+
         ctx.strokeStyle = lineCol;
         ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(130, cy - 75);
-        ctx.quadraticCurveTo(cx, cy - 22, w - 130, cy - 85);
-        ctx.stroke();
-        drawArrowHead(ctx, cx + 80, cy - 52, -0.18, lineCol, 8);
+        ctx.beginPath(); ctx.moveTo(a1.sx, a1.sy); ctx.quadraticCurveTo(a2.sx, a2.sy, a3.sx, a3.sy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.quadraticCurveTo(b2.sx, b2.sy, b3.sx, b3.sy); ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(130, cy + 75);
-        ctx.quadraticCurveTo(cx, cy + 22, w - 130, cy + 85);
-        ctx.stroke();
-        drawArrowHead(ctx, cx + 80, cy + 52, 0.18, lineCol, 8);
+        const pMidA = project3D(65, -43, 15, yaw, pitch, cx, cy);
+        const pEndA = project3D(85, -50, 20, yaw, pitch, cx, cy);
+        drawArrowHead(ctx, pMidA.sx, pMidA.sy, Math.atan2(pEndA.sy - pMidA.sy, pEndA.sx - pMidA.sx), lineCol, 8);
 
-        // Marca punteada del cruce hipotético descartado
+        const pMidB = project3D(65, 43, -15, yaw, pitch, cx, cy);
+        const pEndB = project3D(85, 50, -20, yaw, pitch, cx, cy);
+        drawArrowHead(ctx, pMidB.sx, pMidB.sy, Math.atan2(pEndB.sy - pMidB.sy, pEndB.sx - pMidB.sx), lineCol, 8);
+
+        const pCross = project3D(0, 0, 0, yaw, pitch, cx, cy);
         ctx.save();
         ctx.strokeStyle = errCol;
         ctx.lineWidth = 1.8;
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
-        ctx.moveTo(cx - 55, cy - 55);
-        ctx.lineTo(cx + 55, cy + 55);
-        ctx.moveTo(cx - 55, cy + 55);
-        ctx.lineTo(cx + 55, cy - 55);
+        ctx.moveTo(pCross.sx - 45, pCross.sy - 45);
+        ctx.lineTo(pCross.sx + 45, pCross.sy + 45);
+        ctx.moveTo(pCross.sx - 45, pCross.sy + 45);
+        ctx.lineTo(pCross.sx + 45, pCross.sy - 45);
         ctx.stroke();
         ctx.restore();
-        drawSymbolLabel(ctx, "×", cx, cy, errCol);
+        drawSymbolLabel(ctx, "×", pCross.sx, pCross.sy, errCol);
       }
     }
 
