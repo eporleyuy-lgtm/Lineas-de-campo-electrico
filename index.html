@@ -648,9 +648,9 @@
     <section id="tab-3" class="tab-panel">
       <div class="score-bar">
         <div>
-          <div style="font-size: 0.9rem; color: var(--muted); font-weight: 600;">Puntaje de Autoevaluación (Escala 0 a 10)</div>
-          <div class="score-value"><span id="eval-score">0,0</span> / 10,0</div>
-          <div style="font-size: 0.88rem; color: var(--muted);" id="eval-progress">Respondidas: 0 de 6 preguntas</div>
+          <div style="font-size: 0.9rem; color: var(--muted); font-weight: 600;">Puntaje de Autoevaluación (Escala 0 a 10 · 1,0 punto por acierto)</div>
+          <div class="score-value"><span id="eval-score">0</span> / 10</div>
+          <div style="font-size: 0.88rem; color: var(--muted);" id="eval-progress">Respondidas: 0 de 10 preguntas</div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="primary" onclick="resetEvaluation()">🔄 Nueva ronda (mezclar opciones)</button>
@@ -697,15 +697,15 @@
         <h3>5. Estrategias de atención a la diversidad (DUA)</h3>
         <ul>
           <li><strong>Alternancia entre vista 2D y rotación espacial 3D:</strong> Permite empezar en una vista 2D simple y luego activar la rotación espacial o el giro lento en un eje según las necesidades de cada estudiante.</li>
-          <li><strong>Retroalimentación formativa y accesibilidad:</strong> Incluye modo claro y modo oscuro, preguntas guiadas con explicación inmediata y autoevaluación en escala 0 a 10.</li>
+          <li><strong>Retroalimentación formativa y accesibilidad:</strong> Incluye modo claro y modo oscuro, preguntas guiadas con explicación inmediata y autoevaluación en escala 0 a 10 con 10 ítems (1 punto por pregunta).</li>
         </ul>
 
         <h3>6. Sugerencia de secuencia didáctica de aula paso a paso</h3>
         <ol>
           <li><strong>Encuadre del modelo (10 min):</strong> Explicar que se analizarán líneas de campo de forma cualitativa, que el hilo y el plano se modelan como infinitos mostrando solo un recorte o sección, que el plano tiene espesor despreciable (simetría en ambas caras) y que las líneas continúan hacia el infinito.</li>
           <li><strong>Exploración en la Pestaña 1 (15 min):</strong> Alternar entre carga puntual, hilo, plano y esfera, cambiar el signo y probar la rotación espacial y el giro lento en un eje.</li>
-          <li><strong>Análisis de separación en la Pestaña 2 (15 min):</strong> Observar qué ocurre con la separación de las líneas al alejarse del cuerpo cargado y responder la pregunta de indagación.</li>
-          <li><strong>Autoevaluación en la Pestaña 3 (15 min):</strong> Resolver los ítems en escala 0 a 10 y revisar las explicaciones.</li>
+          <li><strong>Análisis de separación en la Pestaña 2 (15 min):</strong> Observar qué ocurre con la separación de las líneas al alejarse del cuerpo cargado y responder las preguntas de indagación.</li>
+          <li><strong>Autoevaluación en la Pestaña 3 (15 min):</strong> Resolver los 10 ítems en escala 0 a 10 y revisar las explicaciones.</li>
         </ol>
       </div>
     </div>
@@ -753,6 +753,30 @@
         ],
         ans: 0,
         exp: "Al tratarse de un plano de espesor despreciable frente a sus dimensiones, las líneas se disponen perpendiculares a la superficie y paralelas entre sí por ambas caras."
+      },
+      {
+        id: "q3_t1",
+        q: "3. Al activar la rotación en el espacio para una carga puntual o una esfera cargada, ¿qué se observa respecto a la disposición de las líneas?",
+        opts: [
+          "Que se distribuyen radialmente en torno al punto o esfera en el espacio tridimensional, no solo en un plano.",
+          "Que pasan a ser rectas paralelas entre sí como frente a un plano.",
+          "Que se curvan formando círculos cerrados alrededor del centro.",
+          "Que solo aparecen en el hemisferio superior."
+        ],
+        ans: 0,
+        exp: "En el espacio tridimensional, una carga puntual o una esfera cargada presenta líneas radiales que se proyectan en todas direcciones alrededor del centro."
+      },
+      {
+        id: "q4_t1",
+        q: "4. ¿Por qué en este simulador se muestra solo un recorte o sección cuando se selecciona el hilo o el plano?",
+        opts: [
+          "Porque en el modelo idealizado son infinitos y el dibujo acota una sección sin deformaciones de bordes finitos.",
+          "Porque en la realidad un hilo o un plano cargados no se extienden más allá del recorte.",
+          "Porque las líneas de campo terminan exactamente en el borde del recorte dibujado.",
+          "Porque fuera del recorte el campo siempre apunta en sentido contrario."
+        ],
+        ans: 0,
+        exp: "El hilo y el plano se modelan como infinitos; mostrar un recorte permite visualizar la geometría idealizada sin introducir deformaciones propias de objetos finitos."
       }
     ];
 
@@ -768,6 +792,30 @@
         ],
         ans: 0,
         exp: "En las distribuciones radiales, las líneas divergen al alejarse del cuerpo cargado, por lo que la separación entre líneas contiguas aumenta con la distancia."
+      },
+      {
+        id: "q2_t2",
+        q: "2. Al comparar la distribución radial con la sección de un plano infinito (de espesor despreciable), ¿cuál es la diferencia cualitativa en la separación de las líneas al alejarse?",
+        opts: [
+          "En la distribución radial las líneas se separan al alejarse; frente al plano infinito se mantienen paralelas entre sí por ambas caras.",
+          "Frente al plano infinito las líneas se separan más rápido que en una carga puntual.",
+          "En la distribución radial las líneas se mantienen paralelas y en el plano convergen.",
+          "No existe ninguna diferencia en la disposición geométrica de las líneas."
+        ],
+        ans: 0,
+        exp: "Las líneas radiales divergen al alejarse del centro, mientras que las líneas perpendiculares a la sección de un plano infinito se mantienen paralelas entre sí."
+      },
+      {
+        id: "q3_t2",
+        q: "3. Alrededor de la sección de un hilo infinito cargado, ¿cómo varía la separación entre líneas contiguas a medida que nos alejamos del eje del hilo?",
+        opts: [
+          "Aumenta al alejarse del hilo, ya que las líneas se abren radialmente alrededor de él.",
+          "Disminuye al alejarse del hilo hasta que las líneas se juntan.",
+          "Permanece nula porque todas las líneas salen desde un único punto.",
+          "Se vuelve paralela al eje del hilo a corta distancia."
+        ],
+        ans: 0,
+        exp: "Alrededor de un hilo, las líneas salen o entran radialmente, por lo que la distancia entre líneas contiguas crece al alejarse del hilo."
       }
     ];
 
@@ -784,7 +832,18 @@
         exp: "Una carga puntual positiva presenta líneas radiales salientes."
       },
       {
-        q: "2. En la modelización de un hilo infinito (del cual se muestra un recorte o sección), las líneas de campo alrededor del hilo se disponen:",
+        q: "2. En una distribución puntual negativa, el sentido de las líneas de campo es:",
+        opts: [
+          "Radialmente hacia adentro, orientadas hacia la carga puntual.",
+          "Radialmente hacia afuera, alejándose de la carga puntual.",
+          "Paralelo a una única dirección horizontal.",
+          "Tangente a una circunferencia centrada en la carga."
+        ],
+        ans: 0,
+        exp: "En una carga puntual negativa, las líneas se orientan radialmente hacia adentro."
+      },
+      {
+        q: "3. En la modelización de un hilo infinito (del cual se muestra un recorte o sección), las líneas de campo alrededor del hilo se disponen:",
         opts: [
           "Radialmente alrededor del hilo, saliendo si es positivo o entrando si es negativo.",
           "Únicamente paralelas al eje del hilo sin separarse.",
@@ -795,7 +854,7 @@
         exp: "Alrededor de un hilo infinito (mostrado en una sección), las líneas se disponen radialmente respecto al hilo según su signo."
       },
       {
-        q: "3. En la modelización de un plano infinito de espesor despreciable (mostrado en una sección), las líneas de campo se representan como:",
+        q: "4. En la modelización de un plano infinito de espesor despreciable (mostrado en una sección), las líneas de campo se representan como:",
         opts: [
           "Líneas rectas paralelas entre sí y perpendiculares a ambas caras del plano.",
           "Líneas que salen únicamente de una cara del plano.",
@@ -806,7 +865,18 @@
         exp: "Frente a un plano infinito de espesor despreciable (mostrado en una sección), las líneas son rectas paralelas y perpendiculares a ambas caras."
       },
       {
-        q: "4. ¿Qué indica el tramo discontinuo agregado al final de algunas líneas de campo?",
+        q: "5. ¿Por qué en la representación del plano cargado las líneas aparecen por ambos lados?",
+        opts: [
+          "Porque el plano idealizado tiene espesor despreciable frente a sus dimensiones y presenta simetría a ambos lados.",
+          "Porque se trata de dos cargas puntuales colocadas una frente a la otra.",
+          "Porque en el lado opuesto las líneas cambian de signo eléctrico.",
+          "Porque solo ocurre cuando el plano es negativo."
+        ],
+        ans: 0,
+        exp: "Al modelar un plano de espesor despreciable, las líneas emergen o entran simétricamente por ambas caras."
+      },
+      {
+        q: "6. ¿Qué indica el tramo discontinuo agregado al final de algunas líneas de campo?",
         opts: [
           "Que las líneas de campo se extienden hacia el infinito, más allá del tramo lleno acotado.",
           "Que en ese tramo el campo eléctrico se vuelve nulo por completo.",
@@ -817,7 +887,18 @@
         exp: "Las líneas de campo se extienden hacia el infinito; el tramo discontinuo en algunas líneas sugiere esa continuidad sin saturar la figura."
       },
       {
-        q: "5. Al alejarte de una distribución radial, ¿qué ocurre con la separación entre líneas contiguas?",
+        q: "7. ¿Por qué el hilo y el plano se muestran como un recorte o sección en el simulador?",
+        opts: [
+          "Porque se modelan como infinitos y se evita representar deformaciones de extremos finitos.",
+          "Porque un hilo o plano cargados no existen más allá de ese recorte.",
+          "Porque las líneas de campo solo se definen dentro de un recorte pequeño.",
+          "Porque fuera del recorte las líneas se vuelven circulares."
+        ],
+        ans: 0,
+        exp: "En el modelo idealizado, hilo y plano son infinitos; mostrar un recorte permite estudiar su geometría sin efectos de borde finitos."
+      },
+      {
+        q: "8. Al alejarte de una distribución radial, ¿qué ocurre con la separación entre líneas contiguas?",
         opts: [
           "Aumenta a medida que te alejás del cuerpo cargado.",
           "Disminuye a medida que te alejás del cuerpo cargado.",
@@ -828,7 +909,18 @@
         exp: "Al alejarse radialmente del cuerpo cargado, las líneas se abren y aumenta su separación."
       },
       {
-        q: "6. ¿Por qué dos líneas de campo eléctrico nunca pueden cruzarse?",
+        q: "9. En el exterior de una esfera cargada, ¿cómo se orientan las líneas de campo?",
+        opts: [
+          "Radialmente respecto al centro de la esfera, saliendo si es positiva o entrando si es negativa.",
+          "Formando anillos paralelos alrededor del ecuador de la esfera.",
+          "En líneas rectas paralelas entre sí en toda la región exterior.",
+          "Solo hacia el interior de la esfera sin salir al exterior."
+        ],
+        ans: 0,
+        exp: "En el exterior de una esfera cargada, las líneas son radiales con sentido hacia afuera si es positiva o hacia adentro si es negativa."
+      },
+      {
+        q: "10. ¿Por qué dos líneas de campo eléctrico nunca pueden cruzarse?",
         opts: [
           "Porque en el punto de corte habría dos orientaciones distintas al mismo tiempo para el campo.",
           "Porque las líneas tienen carga eléctrica del mismo signo y se repelen.",
@@ -852,21 +944,25 @@
       return copy;
     }
 
-    function buildShuffledEvaluation() {
-      activeEvalQuestions = EVAL_BANK.map((item, idx) => {
+    function prepareShuffledQuestions(bank) {
+      return bank.map(item => {
         const tagged = item.opts.map((text, i) => ({
           text,
           isCorrect: i === item.ans
         }));
         const mixed = shuffleArray(tagged);
         return {
-          id: "eval_" + idx,
+          id: item.id,
           q: item.q,
           opts: mixed.map(m => m.text),
           ans: mixed.findIndex(m => m.isCorrect),
           exp: item.exp
         };
       });
+    }
+
+    function buildShuffledEvaluation() {
+      activeEvalQuestions = prepareShuffledQuestions(EVAL_BANK);
     }
 
     function toggleTheme() {
@@ -995,7 +1091,6 @@
       };
     }
 
-    // Dibuja un tramo lleno y, opcionalmente, una continuación discontinua hacia el infinito
     function drawRayWithInfinity(ctx, pStart, pSolidEnd, pDashEnd, color, lineWidth = 2, showDash = false) {
       ctx.save();
       ctx.strokeStyle = color;
@@ -1190,7 +1285,6 @@
         drawSymbolLabel(ctx, "hilo", top.sx, top.sy - 20, chargeCol);
 
       } else if (state.dist === "plano") {
-        // Sección de plano infinito de espesor despreciable: simetría en ambas caras (+x y -x)
         const halfY = 90;
         const halfZ = is3D ? 88 : 0;
         const nRows = state.densityLevel === 1 ? 2 : state.densityLevel === 2 ? 3 : 4;
@@ -1398,7 +1492,6 @@
         ctx.beginPath(); ctx.moveTo(w / 2, 24); ctx.lineTo(w / 2, h - 24); ctx.stroke();
         ctx.restore();
 
-        // Derecha: plano de espesor despreciable con simetría en ambas caras (+x y -x)
         const cxR = 505;
         const cyR = h / 2 + 8;
         const zSteps = is3D ? [-32, 0, 32] : [0];
@@ -1409,13 +1502,11 @@
           zSteps.forEach((zV, zIdx) => {
             const showDash = (r !== 0 && zIdx === 0);
 
-            // Cara +x
             const p0R = project3D(0, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p1R = project3D(solidLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p2R = project3D(dashLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             drawRayWithInfinity(ctx, p0R, p1R, p2R, lineCol, 1.8, showDash);
 
-            // Cara -x (simétrica)
             const p0L = project3D(0, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p1L = project3D(-solidLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p2L = project3D(-dashLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
@@ -1602,8 +1693,8 @@
           if (answeredState[item.id] === item.ans) correct++;
         }
       });
-      const scoreOutOf10 = ((correct / activeEvalQuestions.length) * 10).toFixed(1).replace(".", ",");
-      document.getElementById("eval-score").textContent = scoreOutOf10;
+      const scoreOutOf10 = Math.round((correct / activeEvalQuestions.length) * 10);
+      document.getElementById("eval-score").textContent = String(scoreOutOf10);
       document.getElementById("eval-progress").textContent = `Respondidas: ${answered} de ${activeEvalQuestions.length} preguntas`;
     }
 
@@ -1616,9 +1707,9 @@
       updateEvalScore();
     }
 
-    // Inicialización
-    renderInquiryList("t1-questions", INQUIRY_T1, false);
-    renderInquiryList("t2-questions", INQUIRY_T2, false);
+    // Inicialización con opciones mezcladas en todas las secciones
+    renderInquiryList("t1-questions", prepareShuffledQuestions(INQUIRY_T1), false);
+    renderInquiryList("t2-questions", prepareShuffledQuestions(INQUIRY_T2), false);
     buildShuffledEvaluation();
     renderInquiryList("eval-questions", activeEvalQuestions, true);
     updateTab1();
