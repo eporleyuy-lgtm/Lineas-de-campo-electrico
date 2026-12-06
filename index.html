@@ -515,7 +515,7 @@
     <!-- NAVEGACIÓN POR PESTAÑAS -->
     <nav class="tabs" role="tablist" aria-label="Secciones del simulador">
       <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">1. Distribuciones y Líneas de Campo</button>
-      <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">2. Separación de Líneas y No Cruce</button>
+      <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">2. Separación de Líneas</button>
       <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">3. Autoevaluación (Escala 0 a 10)</button>
     </nav>
 
@@ -596,11 +596,11 @@
       </div>
     </section>
 
-    <!-- PESTAÑA 2: SEPARACIÓN DE LÍNEAS Y NO CRUCE -->
+    <!-- PESTAÑA 2: SEPARACIÓN DE LÍNEAS -->
     <section id="tab-2" class="tab-panel">
       <div class="sim-layout">
         <div class="card">
-          <h2>Separación de Líneas y Regla de No Cruce</h2>
+          <h2>Separación de Líneas</h2>
           <canvas id="canvas-t2" width="680" height="440"></canvas>
           <div class="legend-row">
             <span><i class="legend-dot" style="background: var(--line-color);"></i>Líneas de campo</span>
@@ -618,7 +618,6 @@
             <select id="scene-select" onchange="updateTab2()">
               <option value="radial_vs_plano">Radial (puntual / esfera) frente a sección de plano infinito</option>
               <option value="hilo_alejarse">Sección de hilo infinito: líneas radiales al alejarse</option>
-              <option value="no_cruce">Regla de no cruce entre dos líneas de campo</option>
             </select>
           </div>
 
@@ -679,13 +678,13 @@
           <li><strong>Extensión hacia el infinito y trazo discontinuo:</strong> Las líneas de campo eléctrico se extienden hacia el infinito. Para mantener la claridad visual del dibujo, se trazan con un tramo lleno de longitud acotada y, en algunas líneas, una continuación discontinua que denota su prolongación hacia el infinito.</li>
           <li><strong>Hilo infinito y plano infinito (mostrados en un recorte o sección):</strong> En la modelización idealizada, el hilo y el plano se consideran infinitos; en el lienzo se muestra únicamente una sección o recorte de cada uno (si fueran finitos, las líneas se deformarían en los extremos o bordes, lo cual no se representa).</li>
           <li><strong>Simetría del plano de espesor despreciable:</strong> Un plano idealizado tiene espesor despreciable comparado con sus dimensiones, por lo que las líneas salen o entran simétricamente por <strong>ambas caras</strong> del plano (nunca por una sola cara como si fuera un prisma o bloque unilateral).</li>
+          <li><strong>Regla de no cruce:</strong> Dos líneas de campo distintas no se cruzan en el espacio, ya que en un mismo punto no pueden coexistir dos orientaciones distintas para el campo.</li>
           <li><strong>Sin cargas ubicadas en el campo ni cálculo cuantitativo:</strong> No se colocan cargas de prueba ni partículas móviles dentro de las distribuciones ni se muestran magnitudes numéricas o fórmulas de campo.</li>
         </ul>
 
         <h3>3. Rigor conceptual: dirección y sentido de una línea de campo</h3>
         <ul>
           <li><strong>Dirección y sentido:</strong> La <em>dirección</em> corresponde a la recta soporte o inclinación/orientación geométrica (radial hacia un punto, eje o centro esférico, o perpendicular a la superficie del plano), mientras que el <em>sentido</em> indica hacia qué lado a lo largo de esa dirección se orienta la línea (hacia afuera en distribuciones positivas o hacia adentro en distribuciones negativas).</li>
-          <li><strong>No cruce:</strong> Dos líneas de campo distintas no se cruzan en el espacio, ya que en un mismo punto no pueden coexistir dos orientaciones distintas para el campo.</li>
         </ul>
 
         <h3>4. Errores conceptuales frecuentes en 3.º EMS</h3>
@@ -705,7 +704,7 @@
         <ol>
           <li><strong>Encuadre del modelo (10 min):</strong> Explicar que se analizarán líneas de campo de forma cualitativa, que el hilo y el plano se modelan como infinitos mostrando solo un recorte o sección, que el plano tiene espesor despreciable (simetría en ambas caras) y que las líneas continúan hacia el infinito.</li>
           <li><strong>Exploración en la Pestaña 1 (15 min):</strong> Alternar entre carga puntual, hilo, plano y esfera, cambiar el signo y probar la rotación espacial y el giro lento en un eje.</li>
-          <li><strong>Análisis de separación y no cruce en la Pestaña 2 (15 min):</strong> Observar qué ocurre con la separación de las líneas al alejarse del cuerpo cargado y responder la pregunta de indagación.</li>
+          <li><strong>Análisis de separación en la Pestaña 2 (15 min):</strong> Observar qué ocurre con la separación de las líneas al alejarse del cuerpo cargado y responder la pregunta de indagación.</li>
           <li><strong>Autoevaluación en la Pestaña 3 (15 min):</strong> Resolver los ítems en escala 0 a 10 y revisar las explicaciones.</li>
         </ol>
       </div>
@@ -1205,13 +1204,11 @@
             const zPos = nCols === 1 ? 0 : -halfZ + 22 + (c * (2 * halfZ - 44)) / (nCols - 1);
             const showDash = (r === 0 || r === nRows - 1) && (c === 0 || c === nCols - 1);
 
-            // Cara +x
             const p0R = project3D(0, yPos, zPos, yaw, pitch, cx, cy);
             const p1R = project3D(solidLen, yPos, zPos, yaw, pitch, cx, cy);
             const p2R = project3D(dashLen, yPos, zPos, yaw, pitch, cx, cy);
             drawRayWithInfinity(ctx, p0R, p1R, p2R, lineCol, 1.8, showDash);
 
-            // Cara -x (simétrica)
             const p0L = project3D(0, yPos, zPos, yaw, pitch, cx, cy);
             const p1L = project3D(-solidLen, yPos, zPos, yaw, pitch, cx, cy);
             const p2L = project3D(-dashLen, yPos, zPos, yaw, pitch, cx, cy);
@@ -1324,15 +1321,19 @@
     }
 
     function updateTab2() {
-      state.scene = document.getElementById("scene-select").value;
+      const sel = document.getElementById("scene-select");
+      if (sel.value !== "radial_vs_plano" && sel.value !== "hilo_alejarse") {
+        sel.value = "radial_vs_plano";
+      }
+      state.scene = sel.value;
 
       const descMap = {
         radial_vs_plano: "<strong>Radial frente a plano infinito:</strong> En una distribución radial las líneas se separan al alejarse del centro; frente a la sección de un <em>plano infinito</em> de espesor despreciable las líneas son paralelas y simétricas en ambas caras.",
-        hilo_alejarse: "<strong>Hilo infinito (sección):</strong> Las líneas se disponen radialmente alrededor del hilo y se separan a medida que aumenta la distancia al hilo.",
-        no_cruce: "<strong>Regla de no cruce:</strong> Dos líneas de campo no pueden cortarse entre sí."
+        hilo_alejarse: "<strong>Hilo infinito (sección):</strong> Las líneas se disponen radialmente alrededor del hilo y se separan a medida que aumenta la distancia al hilo."
       };
 
-      document.getElementById("t2-description").innerHTML = descMap[state.scene];
+      document.getElementById("t2-description").innerHTML = descMap[state.scene] +
+        `<ul><li><strong>Regla de no cruce:</strong> Dos líneas de campo distintas no se cruzan en el espacio, ya que en un mismo punto no pueden coexistir dos orientaciones distintas para el campo.</li></ul>`;
       drawTab2();
     }
 
@@ -1345,7 +1346,6 @@
       const bg = getCSS("--canvas-bg");
       const lineCol = getCSS("--line-color");
       const posCol = getCSS("--pos");
-      const errCol = getCSS("--err");
       const mutedCol = getCSS("--muted");
 
       ctx.fillStyle = bg;
@@ -1356,7 +1356,7 @@
       const pitch = is3D ? state.pitchT2 : 0;
 
       if (state.scene === "radial_vs_plano") {
-        const cxL = 175;
+        const cxL = 165;
         const cyL = h / 2 + 8;
         const nRad = 12;
 
@@ -1378,12 +1378,12 @@
           }
 
           const p1 = project3D(dx * 12, dy * 12, dz * 12, yaw, pitch, cxL, cyL, 480);
-          const p2 = project3D(dx * 95, dy * 95, dz * 95, yaw, pitch, cxL, cyL, 480);
-          const p3 = project3D(dx * 122, dy * 122, dz * 122, yaw, pitch, cxL, cyL, 480);
+          const p2 = project3D(dx * 88, dy * 88, dz * 88, yaw, pitch, cxL, cyL, 480);
+          const p3 = project3D(dx * 112, dy * 112, dz * 112, yaw, pitch, cxL, cyL, 480);
           drawRayWithInfinity(ctx, p1, p2, p3, lineCol, 1.8, i % 3 === 0);
 
-          const pM = project3D(dx * 68, dy * 68, dz * 68, yaw, pitch, cxL, cyL, 480);
-          const pE = project3D(dx * 85, dy * 85, dz * 85, yaw, pitch, cxL, cyL, 480);
+          const pM = project3D(dx * 62, dy * 62, dz * 62, yaw, pitch, cxL, cyL, 480);
+          const pE = project3D(dx * 78, dy * 78, dz * 78, yaw, pitch, cxL, cyL, 480);
           drawArrowHead(ctx, pM.sx, pM.sy, Math.atan2(pE.sy - pM.sy, pE.sx - pM.sx), lineCol, 7);
         }
 
@@ -1401,30 +1401,32 @@
         // Derecha: plano de espesor despreciable con simetría en ambas caras (+x y -x)
         const cxR = 505;
         const cyR = h / 2 + 8;
-        const zSteps = is3D ? [-38, 0, 38] : [0];
-        const solidLen = 68;
-        const dashLen = 92;
+        const zSteps = is3D ? [-32, 0, 32] : [0];
+        const solidLen = 58;
+        const dashLen = 76;
 
         for (let r = -1; r <= 1; r++) {
           zSteps.forEach((zV, zIdx) => {
             const showDash = (r !== 0 && zIdx === 0);
 
+            // Cara +x
             const p0R = project3D(0, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p1R = project3D(solidLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p2R = project3D(dashLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             drawRayWithInfinity(ctx, p0R, p1R, p2R, lineCol, 1.8, showDash);
 
+            // Cara -x (simétrica)
             const p0L = project3D(0, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p1L = project3D(-solidLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             const p2L = project3D(-dashLen, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             drawRayWithInfinity(ctx, p0L, p1L, p2L, lineCol, 1.8, showDash);
 
-            const pArrR0 = project3D(solidLen * 0.45, r * 42, zV, yaw, pitch, cxR, cyR, 480);
-            const pArrR1 = project3D(solidLen * 0.65, r * 42, zV, yaw, pitch, cxR, cyR, 480);
+            const pArrR0 = project3D(solidLen * 0.42, r * 42, zV, yaw, pitch, cxR, cyR, 480);
+            const pArrR1 = project3D(solidLen * 0.62, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             drawArrowHead(ctx, pArrR1.sx, pArrR1.sy, Math.atan2(pArrR1.sy - pArrR0.sy, pArrR1.sx - pArrR0.sx), lineCol, 6.5);
 
-            const pArrL0 = project3D(-solidLen * 0.45, r * 42, zV, yaw, pitch, cxR, cyR, 480);
-            const pArrL1 = project3D(-solidLen * 0.65, r * 42, zV, yaw, pitch, cxR, cyR, 480);
+            const pArrL0 = project3D(-solidLen * 0.42, r * 42, zV, yaw, pitch, cxR, cyR, 480);
+            const pArrL1 = project3D(-solidLen * 0.62, r * 42, zV, yaw, pitch, cxR, cyR, 480);
             drawArrowHead(ctx, pArrL1.sx, pArrL1.sy, Math.atan2(pArrL1.sy - pArrL0.sy, pArrL1.sx - pArrL0.sx), lineCol, 6.5);
           });
         }
@@ -1437,10 +1439,10 @@
           ctx.beginPath(); ctx.moveTo(pt1.sx, pt1.sy); ctx.lineTo(pt2.sx, pt2.sy); ctx.stroke();
           drawSymbolLabel(ctx, "plano", pt1.sx, pt1.sy - 16, posCol);
         } else {
-          const q1 = project3D(0, -54, -52, yaw, pitch, cxR, cyR, 480);
-          const q2 = project3D(0, -54, 52, yaw, pitch, cxR, cyR, 480);
-          const q3 = project3D(0, 54, 52, yaw, pitch, cxR, cyR, 480);
-          const q4 = project3D(0, 54, -52, yaw, pitch, cxR, cyR, 480);
+          const q1 = project3D(0, -54, -46, yaw, pitch, cxR, cyR, 480);
+          const q2 = project3D(0, -54, 46, yaw, pitch, cxR, cyR, 480);
+          const q3 = project3D(0, 54, 46, yaw, pitch, cxR, cyR, 480);
+          const q4 = project3D(0, 54, -46, yaw, pitch, cxR, cyR, 480);
           ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
           ctx.strokeStyle = posCol;
           ctx.lineWidth = 2;
@@ -1479,43 +1481,6 @@
         ctx.lineWidth = 6;
         ctx.beginPath(); ctx.moveTo(top.sx, top.sy); ctx.lineTo(bot.sx, bot.sy); ctx.stroke();
         drawSymbolLabel(ctx, "hilo", top.sx, top.sy - 18, posCol);
-
-      } else if (state.scene === "no_cruce") {
-        const cx = w / 2;
-        const cy = h / 2 + 8;
-
-        const a1 = project3D(-135, -60, is3D ? -30 : 0, yaw, pitch, cx, cy);
-        const a2 = project3D(0, -18, 0, yaw, pitch, cx, cy);
-        const a3 = project3D(135, -68, is3D ? 30 : 0, yaw, pitch, cx, cy);
-
-        const b1 = project3D(-135, 60, is3D ? 30 : 0, yaw, pitch, cx, cy);
-        const b2 = project3D(0, 18, 0, yaw, pitch, cx, cy);
-        const b3 = project3D(135, 68, is3D ? -30 : 0, yaw, pitch, cx, cy);
-
-        ctx.strokeStyle = lineCol;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(a1.sx, a1.sy); ctx.quadraticCurveTo(a2.sx, a2.sy, a3.sx, a3.sy); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.quadraticCurveTo(b2.sx, b2.sy, b3.sx, b3.sy); ctx.stroke();
-
-        const pMidA = project3D(65, -43, is3D ? 15 : 0, yaw, pitch, cx, cy);
-        const pEndA = project3D(85, -50, is3D ? 20 : 0, yaw, pitch, cx, cy);
-        drawArrowHead(ctx, pMidA.sx, pMidA.sy, Math.atan2(pEndA.sy - pMidA.sy, pEndA.sx - pMidA.sx), lineCol, 8);
-
-        const pMidB = project3D(65, 43, is3D ? -15 : 0, yaw, pitch, cx, cy);
-        const pEndB = project3D(85, 50, is3D ? -20 : 0, yaw, pitch, cx, cy);
-        drawArrowHead(ctx, pMidB.sx, pMidB.sy, Math.atan2(pEndB.sy - pMidB.sy, pEndB.sx - pMidB.sx), lineCol, 8);
-
-        const pCross = project3D(0, 0, 0, yaw, pitch, cx, cy);
-        ctx.save();
-        ctx.strokeStyle = errCol;
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(pCross.sx - 45, pCross.sy - 45); ctx.lineTo(pCross.sx + 45, pCross.sy + 45);
-        ctx.moveTo(pCross.sx - 45, pCross.sy + 45); ctx.lineTo(pCross.sx + 45, pCross.sy - 45);
-        ctx.stroke();
-        ctx.restore();
-        drawSymbolLabel(ctx, "×", pCross.sx, pCross.sy, errCol);
       }
     }
 
