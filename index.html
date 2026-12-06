@@ -3,1209 +3,1461 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Desafío Electrostático — Campo Eléctrico y Líneas de Campo</title>
+  <title>Líneas de Campo Eléctrico — Análisis Cualitativo</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --pos: #ef4444;
-      --neg: #3b82f6;
-      --ok: #22c55e;
-      --err: #f43f5e;
-      --warn: #f59e0b;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --pos: #dc2626;
+      --neg: #2563eb;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --warn: #b45309;
+      --canvas-bg: #ffffff;
+      --grid-line: #e2e8f0;
+      --line-color: #0369a1;
+      --tangent-color: #d97706;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --pos: #f87171;
+      --neg: #60a5fa;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.14);
+      --warn: #fbbf24;
+      --canvas-bg: #0b1120;
+      --grid-line: #1e293b;
+      --line-color: #38bdf8;
+      --tangent-color: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 16px;
-      min-height: 100vh;
-    }
-    .app {
-      width: 100%;
-      max-width: 860px;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid var(--card-light);
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-    }
-    h1 { font-size: 1.45rem; margin: 0; color: var(--primary); }
-    .subtitle { font-size: 0.9rem; color: var(--muted); margin: 4px 0 0; }
-    .hud {
-      display: flex;
-      gap: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    .badge {
-      background: var(--card-light);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-    .screen { display: none; }
-    .screen.active { display: block; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin: 18px 0;
-    }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-
-    .partner-box {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px dashed var(--card-light);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
-    }
-    .partner-fields {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 12px;
-    }
-    .partner-fields.open { display: grid; }
-    @media (max-width: 600px) { .partner-fields.open { grid-template-columns: 1fr; } }
-
-    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--card-light);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.98rem;
-    }
-    input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
-
-    .btn {
-      background: var(--primary);
-      color: #0f172a;
-      border: none;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.96rem;
-      cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn:hover { background: #7dd3fc; }
-    .btn:active { transform: scale(0.98); }
-    .btn-secondary {
-      background: var(--card-light);
-      color: var(--text);
-    }
-    .btn-secondary:hover { background: #475569; }
-    .btn-small {
-      padding: 8px 14px;
-      font-size: 0.88rem;
-    }
-    .btn-finish {
-      background: var(--ok);
-      color: #052e16;
-    }
-    .btn-finish:hover { background: #4ade80; }
-    .btn-export {
-      background: #f59e0b;
-      color: #1e1b4b;
-    }
-    .btn-export:hover { background: #fbbf24; }
-
-    .canvas-box {
-      background: #0b1120;
-      border: 1px solid var(--card-light);
-      border-radius: 12px;
-      margin: 16px 0;
-      padding: 10px;
-      text-align: center;
-    }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .question-text {
-      font-size: 1.08rem;
       line-height: 1.55;
-      margin: 12px 0;
-    }
-    .formula-bar {
-      background: rgba(56, 189, 248, 0.1);
-      border-left: 4px solid var(--primary);
-      padding: 12px 16px;
-      border-radius: 8px;
-      font-size: 0.94rem;
-      color: #e0f2fe;
-      margin-bottom: 16px;
-      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 14px;
+    /* Flecha vectorial en HTML sin caracteres combinantes Unicode */
+    .vec {
+      display: inline-block;
+      position: relative;
+      padding-top: 0.35em;
+      font-style: italic;
+      font-weight: 600;
     }
-    @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+    .vec::before {
+      content: "";
+      position: absolute;
+      top: 0.08em;
+      left: 0;
+      right: 0;
+      height: 1.6px;
+      background: currentColor;
+    }
+    .vec::after {
+      content: "";
+      position: absolute;
+      top: 0.08em;
+      right: 0;
+      width: 0;
+      height: 0;
+      margin-top: -2.2px;
+      border-top: 3px solid transparent;
+      border-bottom: 3px solid transparent;
+      border-left: 5px solid currentColor;
+    }
 
-    .opt-btn {
-      background: var(--card-light);
-      color: var(--text);
-      border: 2px solid transparent;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      transition: 0.15s;
-      line-height: 1.4;
-    }
-    .opt-btn:hover { border-color: rgba(56, 189, 248, 0.5); }
-    .opt-btn.selected {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--primary);
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .nav-bar {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid var(--card-light);
+    /* Encabezado institucional fijo */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-    }
-
-    .summary-cards {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin: 20px 0;
-    }
-    @media (max-width: 650px) { .summary-cards { grid-template-columns: 1fr 1fr; } }
-    .stat-card {
-      background: var(--bg);
-      padding: 14px;
-      border-radius: 12px;
-      text-align: center;
-      border: 1px solid var(--card-light);
-    }
-    .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
-    .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-
-    .export-bar {
-      display: flex;
-      gap: 12px;
       flex-wrap: wrap;
-      margin: 18px 0;
-      padding: 14px;
-      background: rgba(15, 23, 42, 0.65);
-      border-radius: 12px;
-      border: 1px solid var(--card-light);
-      align-items: center;
+      gap: 12px;
     }
 
-    .review-list {
-      margin-top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .brand-title {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--accent);
+      font-weight: 800;
     }
-    .review-item {
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 16px;
-      border-left: 5px solid var(--card-light);
-      break-inside: avoid;
-    }
-    .review-item.ok { border-left-color: var(--ok); }
-    .review-item.err { border-left-color: var(--err); }
-    .review-header {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-    }
-    .review-body {
-      display: grid;
-      grid-template-columns: 230px 1fr;
-      gap: 14px;
-      align-items: start;
-      margin-top: 10px;
-    }
-    @media (max-width: 650px) { .review-body { grid-template-columns: 1fr; } }
-    .review-thumb {
-      width: 100%;
-      background: #0b1120;
-      border: 1px solid var(--card-light);
-      border-radius: 8px;
-      padding: 4px;
-      display: block;
-    }
-    .review-q { font-size: 0.95rem; margin-bottom: 8px; color: #e2e8f0; line-height: 1.45; }
-    .review-ans { font-size: 0.9rem; margin: 4px 0; }
-    .review-exp {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--card-light);
+
+    .brand-meta {
+      margin: 2px 0 0;
       font-size: 0.88rem;
       color: var(--muted);
-      line-height: 1.45;
+      font-weight: 600;
     }
 
-    .progress-wrap {
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 14px;
+      min-height: 44px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--accent);
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .scope-banner {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    /* Pestañas */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Diseño responsive: < 768px una columna, >= 768px panorámico */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .sim-layout {
+        grid-template-columns: 1.55fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+      color: var(--accent);
+    }
+
+    canvas {
       width: 100%;
-      height: 8px;
+      height: auto;
+      display: block;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       background: var(--bg);
-      border-radius: 999px;
-      overflow: hidden;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      min-height: 44px;
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .qual-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.93rem;
+    }
+
+    .qual-box ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .qual-box li {
+      margin-bottom: 5px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
+    /* Indagación guiada */
+    .inquiry-section {
+      margin-top: 24px;
+    }
+
+    .question-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 0;
+    }
+
+    .question-separator {
+      border: 0;
+      height: 4px;
+      background: var(--accent);
+      margin: 22px 0;
+      border-radius: 2px;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 12px;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .opt-choice {
+      text-align: left;
+      width: 100%;
+      padding: 11px 14px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .opt-choice.correct-pick {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .opt-choice.wrong-pick {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: var(--err);
+      font-weight: 700;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--ok-bg);
+      border-left: 4px solid var(--ok);
+      color: var(--text);
+    }
+
+    .feedback-box.err {
+      background: var(--err-bg);
+      border-left: 4px solid var(--err);
+      color: var(--text);
+    }
+
+    /* Marcador de escala 0 a 10 */
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+
+    .score-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Ventana modal Guía Docente */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .modal-dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      max-width: 860px;
+      width: 100%;
+      padding: 24px;
+      margin: 24px auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
       margin-bottom: 18px;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.3s ease;
+
+    .modal-header h2 {
+      margin: 0;
+      color: var(--accent);
     }
 
-    @media print {
-      body { background: #ffffff !important; color: #0f172a !important; padding: 0; }
-      .app { box-shadow: none !important; border: none !important; background: #ffffff !important; max-width: 100%; padding: 0; }
-      .no-print, .export-bar { display: none !important; }
-      h1, h2, h3 { color: #0369a1 !important; }
-      .subtitle, #end-student-info, .stat-lbl, .review-exp { color: #334155 !important; }
-      .stat-card, .review-item { background: #f8fafc !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; }
-      .review-q { color: #0f172a !important; }
-      .formula-bar { background: #f1f5f9 !important; color: #0f172a !important; border-left-color: #0284c7 !important; }
-      .review-thumb { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .modal-body h3 {
+      color: var(--accent);
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal-body ul, .modal-body ol {
+      padding-left: 22px;
+    }
+
+    .modal-body li {
+      margin-bottom: 7px;
     }
   </style>
 </head>
 <body>
 
-<div class="app">
-  <header>
+  <!-- ENCABEZADO INSTITUCIONAL FIJO -->
+  <header class="top-header">
     <div>
-      <h1>🧭 Campo Eléctrico y Líneas de Campo</h1>
-      <p class="subtitle">Física — Bachillerato | Análisis cualitativo, superposición y geometría de campo</p>
+      <h1 class="brand-title">Líneas de Campo Eléctrico — Análisis Cualitativo</h1>
+      <p class="brand-meta">Física · 3.º EMS · Liceo IPOLL · Prof. Ernesto Medeiros</p>
     </div>
-    <div class="hud no-print" id="hud" style="display:none;">
-      <span class="badge" id="hud-block">Bloque 1/3</span>
-      <span class="badge" id="hud-answered">Respondidas: 0/10</span>
-      <span class="badge" id="hud-time">00:00</span>
+    <div class="header-actions">
+      <button type="button" id="btn-guide" onclick="openGuide()">📘 Guía docente</button>
+      <button type="button" id="btn-theme" onclick="toggleTheme()">🌙 Modo oscuro</button>
     </div>
   </header>
 
-  <div class="progress-wrap no-print" id="progress-wrap" style="display:none;">
-    <div class="progress-fill" id="progress-fill"></div>
-  </div>
-
-  <!-- PANTALLA 1: INICIO -->
-  <section id="screen-start" class="screen active">
-    <p>Analiza los <strong>10 problemas cualitativos</strong> sobre el vector campo eléctrico y las líneas de fuerza (<strong>10 puntos cada uno — Total: 100 puntos</strong>). Puedes navegar libremente entre preguntas antes de enviar tu evaluación.</p>
-    <div class="formula-bar">
-      <strong>Claves conceptuales:</strong><br>
-      • Definición vectorial: <strong>E = F / q<sub>0</sub></strong> (para carga de prueba <strong>q<sub>0</sub> &gt; 0</strong>, <strong>E</strong> y <strong>F</strong> tienen igual sentido).<br>
-      • Líneas de campo: Nacen en cargas <strong>positivas (+)</strong>, mueren en <strong>negativas (−)</strong>, nunca se cruzan y su densidad indica la <strong>intensidad</strong> del campo.<br>
-      • Tangencia: En todo punto, el vector <strong>E</strong> es <strong>tangente</strong> a la línea de campo que pasa por allí.
+  <main class="container">
+    <div class="scope-banner">
+      <strong>Encuadre didáctico previo al estudio cuantitativo:</strong> Este simulador analiza exclusivamente la geometría, el sentido de recorrido, la densidad espacial relativa, la simetría y la regla de no cruce de las <strong>líneas de campo eléctrico</strong> asociadas a <strong>carga puntual</strong>, <strong>hilo</strong>, <strong>plano</strong> y <strong>esfera</strong>. No se introducen expresiones cuantitativas de estas distribuciones ni se estudia el efecto sobre cargas ubicadas en el campo.
     </div>
 
-    <div class="form-grid">
-      <div style="grid-column: 1 / -1;">
-        <label for="group-select">Grupo</label>
-        <select id="group-select">
-          <option value="">Selecciona tu grupo...</option>
-          <option value="5to A">5.º Año - Grupo A</option>
-          <option value="5to B">5.º Año - Grupo B</option>
-          <option value="5to Nocturno">5.º Año - Nocturno</option>
-          <option value="6to Ing">6.º Año - Ingeniería</option>
-          <option value="6to Med">6.º Año - Medicina</option>
-          <option value="Otro">Otro grupo / Tutoría</option>
-        </select>
-      </div>
-      <div>
-        <label for="student-input">Nombre y Apellido (Integrante 1)</label>
-        <input type="text" id="student-input" placeholder="Ej. Ana Pérez" maxlength="50" />
-      </div>
-      <div>
-        <label for="email-input">Correo de Google Classroom (Integrante 1)</label>
-        <input type="email" id="email-input" placeholder="ejemplo@gmail.com" required />
-      </div>
-    </div>
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <nav class="tabs" role="tablist" aria-label="Secciones del simulador">
+      <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">1. Distribuciones y Líneas de Campo</button>
+      <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">2. Densidad, Simetría y Tangencia</button>
+      <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">3. Autoevaluación (Escala 0 a 10)</button>
+    </nav>
 
-    <div class="partner-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.9rem; color:var(--muted);">¿Realizan la actividad en pareja?</span>
-        <button type="button" class="btn btn-secondary btn-small" id="btn-toggle-partner" onclick="togglePartner()">+ Agregar 2.º integrante (opcional)</button>
-      </div>
-      <div class="partner-fields" id="partner-fields">
-        <div>
-          <label for="student2-input">Nombre y Apellido (Integrante 2)</label>
-          <input type="text" id="student2-input" placeholder="Ej. Juan Gómez" maxlength="50" />
-        </div>
-        <div>
-          <label for="email2-input">Correo de Google Classroom (Integrante 2)</label>
-          <input type="email" id="email2-input" placeholder="companero@gmail.com" />
-        </div>
-      </div>
-    </div>
-
-    <p id="start-error" style="color: var(--err); font-size: 0.9rem; display:none;"></p>
-    <button class="btn" onclick="startGame()">Comenzar Evaluación</button>
-  </section>
-
-  <!-- PANTALLA 2: JUEGO -->
-  <section id="screen-game" class="screen">
-    <div id="level-tag" style="font-size:0.85rem; color: var(--primary); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;"></div>
-    <div class="question-text" id="question-text"></div>
-
-    <div class="canvas-box">
-      <canvas id="sim-canvas" width="740" height="230"></canvas>
-    </div>
-
-    <div id="mc-area" class="options-grid"></div>
-
-    <div class="nav-bar">
-      <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">← Anterior</button>
-      <span id="nav-status" style="font-size:0.9rem; color:var(--muted);"></span>
-      <button class="btn" id="btn-next" onclick="nextQuestion()">Siguiente →</button>
-      <button class="btn btn-finish" id="btn-finish" style="display:none;" onclick="confirmFinish()">Finalizar y Ver Resultados ✓</button>
-    </div>
-  </section>
-
-  <!-- PANTALLA 3: RESULTADOS Y REVISIÓN -->
-  <section id="screen-end" class="screen">
-    <h2>🎯 Resultados de la Evaluación</h2>
-    <p id="end-student-info" style="color: var(--muted); line-height: 1.5;"></p>
-
-    <div class="summary-cards">
-      <div class="stat-card">
-        <div class="stat-val" id="res-score">0</div>
-        <div class="stat-lbl">Puntaje Final (/100)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="res-err1">0</div>
-        <div class="stat-lbl">Errores B1 (Vector E y F)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="res-err2">0</div>
-        <div class="stat-lbl">Errores B2 (Líneas de campo)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-val" id="res-err3">0</div>
-        <div class="stat-lbl">Errores B3 (Superposición)</div>
-      </div>
-    </div>
-
-    <div id="send-status" class="formula-bar">Guardando resultados en la planilla y en Classroom...</div>
-
-    <div class="export-bar no-print">
-      <button class="btn btn-export" onclick="downloadResultPNG()">🖼️ Descargar Comprobante (PNG)</button>
-      <button class="btn" onclick="window.print()">📄 Guardar como PDF / Imprimir</button>
-      <button class="btn btn-secondary" onclick="location.reload()">🔄 Volver a realizar</button>
-    </div>
-
-    <h3 style="margin-top:24px; color:var(--primary);">📋 Revisión detallada de los 10 problemas</h3>
-    <div class="review-list" id="review-list"></div>
-  </section>
-</div>
-
-<script>
-  // Lee automáticamente ?script=... si se pasa desde Classroom, o usa la URL por defecto
-  const URL_POR_DEFECTO = "https://script.google.com/macros/s/AKfycbylGlfJ44G9HIcyoSG8a1fCl-6j3UMSuT79Cjzj6Bz3jizm_MdYd4SnAfLqqsPUnQQXbA/exec";
-  const APPS_SCRIPT_URL = new URLSearchParams(window.location.search).get("script") || URL_POR_DEFECTO;
-
-  const BASE_QUESTIONS = [
-    {
-      block: 1,
-      blockName: "Bloque 1: Vector Campo Eléctrico y Cargas de Prueba",
-      text: "1. En un punto P del espacio existe un campo eléctrico uniforme dirigido horizontalmente hacia la derecha. Si colocamos en P una carga negativa (q < 0), ¿qué ocurre con el vector campo eléctrico E y con la fuerza eléctrica F sobre ella?",
-      draw: (ctx) => drawUniformFieldWithCharge(ctx, "right", "q < 0", "−"),
-      options: [
-        "El campo E sigue apuntando a la derecha, pero la fuerza F sobre q apunta hacia la izquierda.",
-        "Tanto el campo E como la fuerza F invierten su sentido hacia la izquierda.",
-        "El campo E desaparece al colocar la carga negativa en ese punto.",
-        "La fuerza F apunta a la derecha, en el mismo sentido que las líneas de campo."
-      ],
-      correct: 0,
-      hint: "El campo eléctrico E es una propiedad del espacio generada por cargas externas y no cambia porque coloquemos una carga de prueba. Como F = q·E y q es negativa, F tiene sentido opuesto a E."
-    },
-    {
-      block: 1,
-      blockName: "Bloque 1: Vector Campo Eléctrico y Cargas de Prueba",
-      text: "2. Un estudiante mide el campo eléctrico en un punto P usando una carga de prueba q₀ = +2 μC y obtiene un valor E. Si luego reemplaza esa carga por otra q₀' = +6 μC en el mismo punto P, ¿qué sucede con el módulo del campo eléctrico E en P?",
-      draw: (ctx) => drawTestChargeComparison(ctx),
-      options: [
-        "Permanece exactamente igual, porque E depende solo de las cargas fuentes y la distancia.",
-        "Se triplica (3·E), porque la nueva carga de prueba es tres veces mayor.",
-        "Se reduce a la tercera parte (E/3), por ser inversamente proporcional a q₀.",
-        "Se multiplica por nueve (9·E), debido al cuadrado de la carga."
-      ],
-      correct: 0,
-      hint: "Al triplicar q₀, la fuerza eléctrica F también se triplica, pero el cociente E = F / q₀ permanece constante. El campo eléctrico es independiente de la carga de prueba utilizada para medirlo."
-    },
-    {
-      block: 1,
-      blockName: "Bloque 1: Vector Campo Eléctrico y Cargas de Prueba",
-      text: "3. Una carga fuente puntual negativa (−Q) se encuentra fija en el origen. ¿Cómo es el campo eléctrico generado por ella en dos puntos A y B situados a distancias r_A = d y r_B = 2d respectivamente?",
-      draw: (ctx) => drawRadialNegative(ctx),
-      options: [
-        "En ambos puntos apunta radialmente hacia −Q, pero en B su módulo es 4 veces menor que en A.",
-        "En ambos puntos apunta radialmente hacia afuera de −Q, y en B es la mitad que en A.",
-        "En A apunta hacia −Q y en B apunta hacia afuera por estar al doble de distancia.",
-        "Tiene el mismo módulo en A y en B porque la carga fuente −Q no cambió."
-      ],
-      correct: 0,
-      hint: "Toda carga negativa genera un campo radial entrante (hacia la carga). Como E ∝ 1/r², al duplicar la distancia (2d) la intensidad se reduce a 1/2² = 1/4."
-    },
-    {
-      block: 2,
-      blockName: "Bloque 2: Geometría y Propiedades de las Líneas de Campo",
-      text: "4. Observa la configuración de líneas de campo entre dos cargas puntuales A y B. A partir del sentido de las flechas y de la cantidad de líneas que salen o entran, ¿qué puedes afirmar sobre A y B?",
-      draw: (ctx) => drawDipoleAsymmetric(ctx),
-      options: [
-        "A es positiva, B es negativa, y |q_A| es el doble que |q_B|.",
-        "A es negativa, B es positiva, y ambas tienen exactamente el mismo valor.",
-        "Ambas cargas son positivas, pero A tiene mayor densidad de masa.",
-        "A es positiva, B es negativa, y |q_B| es mayor porque concentra las líneas."
-      ],
-      correct: 0,
-      hint: "Las líneas nacen en A (positiva) y terminan en B (negativa). El número de líneas es proporcional al valor absoluto de la carga: de A salen 12 líneas y a B llegan 6, por lo que |q_A| = 2·|q_B|."
-    },
-    {
-      block: 2,
-      blockName: "Bloque 2: Geometría y Propiedades de las Líneas de Campo",
-      text: "5. En el diagrama se muestran tres puntos (1, 2 y 3) inmersos en un campo eléctrico no uniforme. ¿En cuál de los tres puntos es mayor la intensidad (módulo) del campo eléctrico?",
-      draw: (ctx) => drawConvergingLines(ctx),
-      options: [
-        "En el punto 1, porque allí las líneas de campo están más juntas (mayor densidad).",
-        "En el punto 3, porque las líneas están más separadas y tienen más espacio.",
-        "En el punto 2, porque está en la zona intermedia del recorrido.",
-        "La intensidad es idéntica en 1, 2 y 3 porque pertenecen a las mismas líneas."
-      ],
-      correct: 0,
-      hint: "La intensidad del campo eléctrico es directamente proporcional a la densidad espacial de las líneas de campo: donde las líneas se concentran más (punto 1), el campo es más intenso."
-    },
-    {
-      block: 2,
-      blockName: "Bloque 2: Geometría y Propiedades de las Líneas de Campo",
-      text: "6. Un punto M se encuentra sobre una línea de campo eléctrico curva, como se muestra en la figura. ¿Cuál de las flechas dibujadas (A, B, C o D) representa correctamente la dirección y sentido del vector campo eléctrico E en M?",
-      draw: (ctx) => drawCurvedTangent(ctx),
-      options: [
-        "La flecha A (tangente a la curva en M y siguiendo el sentido de la línea).",
-        "La flecha B (perpendicular hacia el centro de curvatura de la línea).",
-        "La flecha C (apuntando en sentido contrario al avance de la línea).",
-        "La flecha D (vertical hacia abajo, paralela al eje de referencia)."
-      ],
-      correct: 0,
-      hint: "Por definición geométrica, el vector campo eléctrico E en cualquier punto es siempre tangente a la línea de campo que pasa por ese punto y apunta en el mismo sentido indicado por la flecha de la línea."
-    },
-    {
-      block: 2,
-      blockName: "Bloque 2: Geometría y Propiedades de las Líneas de Campo",
-      text: "7. Dos líneas de campo eléctrico jamás pueden cortarse o cruzarse en un mismo punto P del espacio. ¿Cuál es la razón física fundamental que impide este cruce?",
-      draw: (ctx) => drawCrossingImpossible(ctx),
-      options: [
-        "Si se cruzaran, el campo E tendría dos direcciones distintas a la vez en P, lo cual es físicamente imposible.",
-        "Porque las líneas de campo tienen masa y chocan elásticamente entre sí.",
-        "Porque las cargas eléctricas solo pueden moverse en línea recta.",
-        "En realidad sí pueden cruzarse cuando hay más de tres cargas en el sistema."
-      ],
-      correct: 0,
-      hint: "En cada punto P del espacio existe un único vector campo eléctrico neto E (resultante de la suma vectorial). Si dos líneas se cruzaran, habría dos tangentes distintas en P, implicando dos fuerzas netas diferentes sobre una misma carga."
-    },
-    {
-      block: 3,
-      blockName: "Bloque 3: Principio de Superposición y Simetría",
-      text: "8. Se tienen dos cargas iguales y positivas (+Q y +Q) separadas una distancia 2d. En el punto medio exacto M entre ambas cargas, ¿cómo es el campo eléctrico resultante?",
-      draw: (ctx) => drawTwoEqualPosMidpoint(ctx),
-      options: [
-        "Nulo (E = 0), porque ambos campos individuales tienen igual módulo y sentidos opuestos.",
-        "Apunta verticalmente hacia arriba, sumando las contribuciones de ambas cargas.",
-        "Es el doble del campo de una sola carga y apunta hacia la derecha.",
-        "Es muy intenso porque las líneas de campo se comprimen en el centro."
-      ],
-      correct: 0,
-      hint: "La carga izquierda genera en M un campo hacia la derecha, y la carga derecha genera un campo hacia la izquierda. Al tener igual carga (+Q) e igual distancia (d), ambos vectores se anulan: E_neto = 0."
-    },
-    {
-      block: 3,
-      blockName: "Bloque 3: Principio de Superposición y Simetría",
-      text: "9. Observa el mapa de líneas de campo de la figura: las líneas son rectas, paralelas entre sí, igualmente espaciadas y apuntan de izquierda a derecha. ¿Qué tipo de campo representa y qué ocurre con una carga +q liberada en su interior?",
-      draw: (ctx) => drawParallelPlates(ctx),
-      options: [
-        "Un campo eléctrico uniforme; la carga +q experimentará una fuerza constante hacia la derecha (MRUA).",
-        "Un campo nulo; la carga +q permanecerá en reposo en cualquier punto.",
-        "Un campo que aumenta hacia la derecha; la fuerza sobre +q irá creciendo.",
-        "Un campo magnético; la carga +q describirá una trayectoria circular."
-      ],
-      correct: 0,
-      hint: "Líneas paralelas y equidistantes representan un campo eléctrico uniforme (mismo módulo, dirección y sentido en todos los puntos). Una carga +q sufre una fuerza F = q·E constante hacia la derecha."
-    },
-    {
-      block: 3,
-      blockName: "Bloque 3: Principio de Superposición y Simetría",
-      text: "10. En los vértices inferiores de un triángulo equilátero hay dos cargas de igual módulo y signo opuesto (+q a la izquierda y −q a la derecha). ¿Hacia dónde apunta el vector campo eléctrico resultante E_total en el vértice superior P?",
-      draw: (ctx) => drawEquilateralDipole(ctx),
-      options: [
-        "Horizontalmente hacia la derecha (paralelo a la base del triángulo).",
-        "Verticalmente hacia arriba, alejándose de la base.",
-        "Verticalmente hacia abajo, apuntando hacia el centro de la base.",
-        "Es nulo (E = 0) por simetría del triángulo equilátero."
-      ],
-      correct: 0,
-      hint: "El campo de +q apunta alejándose (arriba-derecha) y el de −q apunta acercándose (abajo-derecha). Al sumarlos vectorialmente, las componentes verticales se cancelan y las horizontales se suman hacia la derecha."
-    }
-  ];
-
-  let QUESTIONS = [];
-  let currentIdx = 0;
-  let userAnswers = [];
-  let startTime = null;
-  let timerInterval = null;
-  let studentGroup = "";
-  let studentName = "";
-  let studentEmail = "";
-  let student2Name = "";
-  let student2Email = "";
-  let partnerOpen = false;
-  let lastResultData = null;
-
-  function togglePartner() {
-    partnerOpen = !partnerOpen;
-    const box = document.getElementById("partner-fields");
-    const btn = document.getElementById("btn-toggle-partner");
-    if (partnerOpen) {
-      box.classList.add("open");
-      btn.textContent = "− Quitar 2.º integrante";
-    } else {
-      box.classList.remove("open");
-      document.getElementById("student2-input").value = "";
-      document.getElementById("email2-input").value = "";
-      btn.textContent = "+ Agregar 2.º integrante (opcional)";
-    }
-  }
-
-  function prepareShuffledQuestions() {
-    QUESTIONS = BASE_QUESTIONS.map(q => {
-      const indexedOptions = q.options.map((text, idx) => ({
-        text,
-        isCorrect: idx === q.correct
-      }));
-      for (let i = indexedOptions.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
-      }
-      const newCorrectIdx = indexedOptions.findIndex(item => item.isCorrect);
-      return {
-        ...q,
-        options: indexedOptions.map(item => item.text),
-        correct: newCorrectIdx
-      };
-    });
-    userAnswers = new Array(QUESTIONS.length).fill(null);
-  }
-
-  function startGame() {
-    studentGroup = document.getElementById("group-select").value.trim();
-    studentName = document.getElementById("student-input").value.trim();
-    studentEmail = document.getElementById("email-input").value.trim();
-    student2Name = partnerOpen ? document.getElementById("student2-input").value.trim() : "";
-    student2Email = partnerOpen ? document.getElementById("email2-input").value.trim() : "";
-
-    const errEl = document.getElementById("start-error");
-
-    if (!studentGroup || !studentName || !studentEmail.includes("@")) {
-      errEl.textContent = "Por favor, completa tu grupo, nombre y el correo de Classroom del Integrante 1.";
-      errEl.style.display = "block";
-      return;
-    }
-
-    if (partnerOpen && (student2Name || student2Email)) {
-      if (!student2Name || !student2Email.includes("@")) {
-        errEl.textContent = "Si trabajas en pareja, completa tanto el nombre como el correo válido del Integrante 2 (o quita el 2.º integrante).";
-        errEl.style.display = "block";
-        return;
-      }
-    }
-
-    errEl.style.display = "none";
-
-    prepareShuffledQuestions();
-
-    document.getElementById("screen-start").classList.remove("active");
-    document.getElementById("screen-game").classList.add("active");
-    document.getElementById("hud").style.display = "flex";
-    document.getElementById("progress-wrap").style.display = "block";
-
-    startTime = Date.now();
-    timerInterval = setInterval(updateTimer, 1000);
-    renderQuestion();
-  }
-
-  function updateTimer() {
-    const elapsed = Math.floor((Date.now() - startTime) / 1000);
-    const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
-    const secs = String(elapsed % 60).padStart(2, "0");
-    document.getElementById("hud-time").textContent = `${mins}:${secs}`;
-  }
-
-  function updateAnsweredCount() {
-    const count = userAnswers.filter(a => a !== null).length;
-    document.getElementById("hud-answered").textContent = `Respondidas: ${count}/${QUESTIONS.length}`;
-  }
-
-  function renderQuestion() {
-    const q = QUESTIONS[currentIdx];
-
-    document.getElementById("hud-block").textContent = `Bloque ${q.block}/3`;
-    updateAnsweredCount();
-    document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
-    document.getElementById("level-tag").textContent = `${q.blockName} — Problema ${currentIdx + 1} de ${QUESTIONS.length}`;
-    document.getElementById("question-text").textContent = q.text;
-    document.getElementById("nav-status").textContent = `Pregunta ${currentIdx + 1} de ${QUESTIONS.length}`;
-
-    document.getElementById("btn-prev").style.visibility = currentIdx === 0 ? "hidden" : "visible";
-    if (currentIdx === QUESTIONS.length - 1) {
-      document.getElementById("btn-next").style.display = "none";
-      document.getElementById("btn-finish").style.display = "inline-block";
-    } else {
-      document.getElementById("btn-next").style.display = "inline-block";
-      document.getElementById("btn-finish").style.display = "none";
-    }
-
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    q.draw(ctx);
-
-    const mcArea = document.getElementById("mc-area");
-    mcArea.innerHTML = "";
-    q.options.forEach((opt, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "opt-btn" + (userAnswers[currentIdx] === idx ? " selected" : "");
-      btn.textContent = opt;
-      btn.onclick = () => selectMC(idx);
-      mcArea.appendChild(btn);
-    });
-  }
-
-  function selectMC(selectedIdx) {
-    userAnswers[currentIdx] = selectedIdx;
-    updateAnsweredCount();
-    const buttons = document.querySelectorAll(".opt-btn");
-    buttons.forEach((b, i) => {
-      if (i === selectedIdx) b.classList.add("selected");
-      else b.classList.remove("selected");
-    });
-  }
-
-  function prevQuestion() {
-    if (currentIdx > 0) {
-      currentIdx--;
-      renderQuestion();
-    }
-  }
-
-  function nextQuestion() {
-    if (currentIdx < QUESTIONS.length - 1) {
-      currentIdx++;
-      renderQuestion();
-    }
-  }
-
-  function confirmFinish() {
-    const unanswered = userAnswers.filter(a => a === null).length;
-    if (unanswered > 0) {
-      const ok = confirm(`Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas finalizar y enviar de todas formas?`);
-      if (!ok) return;
-    }
-    finishGame();
-  }
-
-  function renderThumbnailDataURL(drawFn) {
-    const offCanvas = document.createElement("canvas");
-    offCanvas.width = 740;
-    offCanvas.height = 230;
-    const offCtx = offCanvas.getContext("2d");
-    offCtx.fillStyle = "#0b1120";
-    offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
-    drawFn(offCtx);
-    return offCanvas.toDataURL("image/png");
-  }
-
-  function finishGame() {
-    clearInterval(timerInterval);
-    const totalSeconds = Math.floor((Date.now() - startTime) / 1000);
-
-    let correctCount = 0;
-    let errorsByBlock = { 1: 0, 2: 0, 3: 0 };
-    const reviewContainer = document.getElementById("review-list");
-    reviewContainer.innerHTML = "";
-    const itemSummaries = [];
-
-    QUESTIONS.forEach((q, idx) => {
-      const ans = userAnswers[idx];
-      const isCorrect = (ans === q.correct);
-      const userText = (ans !== null) ? q.options[ans] : "Sin responder";
-      const correctText = q.options[q.correct];
-      const thumbURL = renderThumbnailDataURL(q.draw);
-
-      if (isCorrect) {
-        correctCount++;
-      } else {
-        errorsByBlock[q.block]++;
-      }
-
-      itemSummaries.push({
-        num: idx + 1,
-        ok: isCorrect,
-        userText
-      });
-
-      const item = document.createElement("div");
-      item.className = `review-item ${isCorrect ? "ok" : "err"}`;
-      item.innerHTML = `
-        <div class="review-header">
-          <span>Problema ${idx + 1} (${q.blockName})</span>
-          <span style="color:${isCorrect ? "var(--ok)" : "var(--err)"}">${isCorrect ? "✓ Correcto (+10 pts)" : "✕ Incorrecto (0 pts)"}</span>
-        </div>
-        <div class="review-body">
-          <img src="${thumbURL}" alt="Esquema Problema ${idx + 1}" class="review-thumb" />
-          <div>
-            <div class="review-q">${q.text}</div>
-            <div class="review-ans"><strong>Tu respuesta:</strong> ${userText}</div>
-            ${!isCorrect ? `<div class="review-ans" style="color:var(--ok);"><strong>Respuesta correcta:</strong> ${correctText}</div>` : ""}
-            <div class="review-exp"><strong>Análisis físico:</strong> ${q.hint}</div>
+    <!-- PESTAÑA 1: DISTRIBUCIONES Y LÍNEAS DE CAMPO -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="sim-layout">
+        <div class="card">
+          <h2>Mapa de Líneas de Campo Eléctrico</h2>
+          <canvas id="canvas-t1" width="680" height="430"></canvas>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background: var(--pos);"></i>Distribución positiva</span>
+            <span><i class="legend-dot" style="background: var(--neg);"></i>Distribución negativa</span>
+            <span><i class="legend-dot" style="background: var(--line-color);"></i>Línea de campo</span>
+            <span><i class="legend-dot" style="background: var(--tangent-color);"></i>Recta tangente local</span>
           </div>
         </div>
-      `;
-      reviewContainer.appendChild(item);
-    });
 
-    const finalScore = correctCount * 10;
-    const fechaStr = new Date().toLocaleString("es-UY");
+        <div class="card">
+          <h3>Controles de la Distribución</h3>
 
-    const displayNames = student2Name ? `${studentName} & ${student2Name}` : studentName;
-    const displayEmails = student2Email ? `${studentEmail} / ${student2Email}` : studentEmail;
+          <div class="control-group">
+            <div class="control-label">
+              <label for="dist-select">Tipo de distribución de carga</label>
+            </div>
+            <select id="dist-select" onchange="updateTab1()">
+              <option value="puntual">Carga puntual</option>
+              <option value="hilo">Hilo cargado (vista transversal)</option>
+              <option value="plano">Plano cargado (vista de canto)</option>
+              <option value="esfera">Esfera cargada (corte transversal)</option>
+            </select>
+          </div>
 
-    lastResultData = {
-      group: studentGroup,
-      displayNames,
-      displayEmails,
-      score: finalScore,
-      correctCount,
-      errorsByBlock,
-      totalSeconds,
-      fechaStr,
-      itemSummaries
+          <div class="control-group">
+            <div class="control-label">
+              <span>Signo de la distribución</span>
+              <span id="sign-readout">Positiva</span>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="button" id="btn-sign-pos" class="primary" style="flex:1;" onclick="setSign(1)">Positiva (+)</button>
+              <button type="button" id="btn-sign-neg" style="flex:1;" onclick="setSign(-1)">Negativa (−)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="density-slider">Cantidad relativa de líneas trazadas</label>
+              <span id="density-readout">Media</span>
+            </div>
+            <input type="range" id="density-slider" min="1" max="3" step="1" value="2" oninput="updateTab1()" />
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="chk-arrows" checked onchange="updateTab1()" />
+            <label for="chk-arrows" style="margin:0; cursor:pointer;">Mostrar flechas de sentido en las líneas</label>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="chk-tangent" onchange="updateTab1()" />
+            <label for="chk-tangent" style="margin:0; cursor:pointer;">Mostrar tangente geométrica en un punto de referencia</label>
+          </div>
+
+          <div class="qual-box" id="t1-description"></div>
+        </div>
+      </div>
+
+      <!-- Indagación guiada Pestaña 1 -->
+      <div class="inquiry-section">
+        <div class="card">
+          <h3>Indagación Guiada — Geometría y Sentido de las Líneas</h3>
+          <p style="color: var(--muted); margin-top:0;">Responde cada pregunta observando el comportamiento cualitativo de las líneas en el simulador.</p>
+          <div id="t1-questions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: DENSIDAD, SIMETRÍA Y TANGENCIA -->
+    <section id="tab-2" class="tab-panel">
+      <div class="sim-layout">
+        <div class="card">
+          <h2>Comparación Geométrica y Densidad Espacial</h2>
+          <canvas id="canvas-t2" width="680" height="430"></canvas>
+          <div class="legend-row">
+            <span><i class="legend-dot" style="background: var(--line-color);"></i>Líneas de campo</span>
+            <span><i class="legend-dot" style="background: var(--accent);"></i>Ventana de observación de densidad</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Exploración Cualitativa</h3>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="scene-select">Escenario geométrico</label>
+            </div>
+            <select id="scene-select" onchange="updateTab2()">
+              <option value="radial_vs_uniforme">Carga puntual / Esfera (divergencia) vs. Plano (paralelismo)</option>
+              <option value="hilo_radial">Hilo largo: simetría cilíndrica perpendicular al eje</option>
+              <option value="esfera_interior_exterior">Esfera conductora en equilibrio: ausencia de líneas interiores</option>
+              <option value="no_cruce">Incompatibilidad del cruce de dos líneas de campo</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="pos-slider">Posición de la ventana de observación</label>
+              <span id="pos-readout">Zona media</span>
+            </div>
+            <input type="range" id="pos-slider" min="1" max="3" step="1" value="2" oninput="updateTab2()" />
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="chk-ref-axis" checked onchange="updateTab2()" />
+            <label for="chk-ref-axis" style="margin:0; cursor:pointer;">Mostrar ejes o rectas de simetría de referencia</label>
+          </div>
+
+          <div class="qual-box" id="t2-description"></div>
+        </div>
+      </div>
+
+      <div class="inquiry-section">
+        <div class="card">
+          <h3>Indagación Guiada — Densidad, Simetría y No Cruce</h3>
+          <div id="t2-questions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: AUTOEVALUACIÓN (ESCALA 0 A 10) -->
+    <section id="tab-3" class="tab-panel">
+      <div class="score-bar">
+        <div>
+          <div style="font-size: 0.9rem; color: var(--muted); font-weight: 600;">Puntaje de Autoevaluación (Escala 0 a 10)</div>
+          <div class="score-value"><span id="eval-score">0,0</span> / 10,0</div>
+          <div style="font-size: 0.88rem; color: var(--muted);" id="eval-progress">Respondidas: 0 de 6 preguntas</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="primary" onclick="resetEvaluation()">🔄 Nueva ronda (mezclar opciones)</button>
+        </div>
+      </div>
+
+      <div id="eval-questions"></div>
+    </section>
+  </main>
+
+  <!-- VENTANA MODAL: GUÍA DOCENTE -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="guide-title">📘 Guía Docente — Líneas de Campo Eléctrico (Análisis Cualitativo)</h2>
+        <button type="button" onclick="closeGuide()">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. Fundamentación epistemológica y propósito previo</h3>
+        <p>En la enseñanza de la Física en 3.º EMS, introducir de inmediato expresiones matemáticas o leyes de fuerza sobre cargas de prueba antes de construir una representación geométrica coherente del campo suele llevar a que los estudiantes confundan la línea de campo con la trayectoria real de una partícula o atribuyan propiedades métricas sin comprensión cualitativa previa.</p>
+        <p>Este simulador está concebido como una <strong>instancia introductoria y cualitativa</strong>: permite explorar cómo se organizan espacialmente las líneas de campo alrededor de una <strong>carga puntual</strong>, un <strong>hilo</strong>, un <strong>plano</strong> y una <strong>esfera</strong>, centrándose en la observación del sentido (saliente o entrante respecto a la distribución), la simetría geométrica, la separación o paralelismo entre líneas y la imposibilidad de que dos líneas se corten.</p>
+
+        <h3>2. Supuestos y límites del modelo idealizado</h3>
+        <ul>
+          <li><strong>Distribuciones idealizadas aisladas:</strong> Cada escena representa una distribución de carga idealizada (puntual, hilo extenso visto en corte transversal, plano extenso visto de canto o esfera cargada), sin considerar interacciones externas ni otras cargas próximas en la misma escena.</li>
+          <li><strong>Representación bidimensional de campo tridimensional:</strong> En el plano del lienzo se proyecta una sección representativa de las líneas de campo; en el caso del hilo y del plano, se explicita la vista de corte o de canto para evitar confusiones sobre la tridimensionalidad del espacio.</li>
+          <li><strong>Ausencia de cargas exploradoras o de prueba:</strong> Deliberadamente no se incorporan cargas colocadas dentro del campo ni vectores de fuerza eléctrica sobre ellas, para mantener el foco en la estructura geométrica de las líneas de campo y evitar mezclar prematuramente conceptos dinámicos.</li>
+          <li><strong>Enfoque no cuantitativo:</strong> No se muestran módulos numéricos, fórmulas de cálculo ni unidades derivadas de intensidad de campo en esta etapa previa.</li>
+        </ul>
+
+        <h3>3. Rigor conceptual: dirección y sentido de una línea de campo</h3>
+        <ul>
+          <li><strong>Dirección y sentido:</strong> En español físico, la <em>dirección</em> corresponde a la recta soporte o inclinación/orientación geométrica (por ejemplo, radial, perpendicular al plano, recta paralela o curva), mientras que el <em>sentido</em> indica hacia qué lado sobre esa dirección se orienta la línea (alejándose de una distribución positiva o acercándose a una distribución negativa).</li>
+          <li><strong>Línea de campo y tangencia:</strong> Una línea de campo es una curva o recta imaginaria trazada de modo que su orientación local coincide con la tangente en cada punto, sin representar necesariamente la trayectoria cinemática de una carga móvil.</li>
+          <li><strong>Unicidad y no cruce:</strong> Dos líneas de campo distintas no se intersecan; si se cortaran en un punto, implicarían dos orientaciones distintas simultáneas en ese mismo lugar geométrico, lo cual contradice la unicidad del campo en el punto.</li>
+        </ul>
+
+        <h3>4. Errores conceptuales frecuentes en 3.º EMS</h3>
+        <ul>
+          <li><strong>Confundir líneas de campo con trayectorias de partículas:</strong> Creer que una carga en movimiento siempre sigue exactamente la curva de una línea de campo, incluso cuando posee inercia o velocidad inicial distinta.</li>
+          <li><strong>Interpretar la separación de líneas como un cambio de signo:</strong> Pensar que cuando las líneas se separan al alejarse de una distribución radial el signo de la carga cambia, cuando en realidad cambia la separación espacial entre líneas al alejarse en el plano o en el espacio.</li>
+          <li><strong>Suponer líneas que atraviesan sin restricción el interior de una esfera conductora en equilibrio electrostático:</strong> Asumir que siempre hay líneas cruzando el interior de cualquier esfera sin distinguir el modelo de esfera conductora en equilibrio.</li>
+          <li><strong>Aceptar el cruce de líneas en zonas de alta concentración visual:</strong> Creer que líneas próximas pueden cortarse cerca de una distribución.</li>
+        </ul>
+
+        <h3>5. Estrategias de atención a la diversidad (DUA)</h3>
+        <ul>
+          <li><strong>Múltiples formas de representación:</strong> Combina representación visual en lienzo con descripciones cualitativas estructuradas, controles de visibilidad de flechas y tangentes, y alternancia entre modo claro y modo oscuro para reducir fatiga visual.</li>
+          <li><strong>Andamiaje progresivo:</strong> La Pestaña 1 introduce cada distribución de forma aislada; la Pestaña 2 contrasta geometrías (divergencia radial vs. paralelismo, simetría cilíndrica, esfera y no cruce); la Pestaña 3 propone una autoevaluación en escala 0 a 10 con retroalimentación formativa inmediata.</li>
+          <li><strong>Lenguaje claro y sin sobrecarga matemática innecesaria:</strong> Prioriza comparaciones geométricas y relaciones cualitativas accesibles para todo el grupo de 3.º EMS.</li>
+        </ul>
+
+        <h3>6. Sugerencia de secuencia didáctica de aula paso a paso</h3>
+        <ol>
+          <li><strong>Activación previa (10 min):</strong> Presentar el encuadre del simulador en el proyector o en las tabletas/computadoras del aula; pedir a los estudiantes que anticipen cómo imaginan las líneas alrededor de una carga puntual y de un plano.</li>
+          <li><strong>Exploración guiada en la Pestaña 1 (15 min):</strong> Indicar que alternen entre <em>carga puntual</em>, <em>hilo</em>, <em>plano</em> y <em>esfera</em>, cambiando entre positiva y negativa y activando las flechas de sentido. Completar las preguntas de indagación de la Pestaña 1 en parejas.</li>
+          <li><strong>Contraste geométrico en la Pestaña 2 (15 min):</strong> Comparar la divergencia radial con la disposición paralela asociada al plano, observar la simetría del hilo y de la esfera, y analizar el caso de no cruce. Responder las preguntas de indagación de la Pestaña 2.</li>
+          <li><strong>Síntesis y autoevaluación (15 min):</strong> Realizar una puesta en común breve sobre las propiedades generales de las líneas de campo y resolver la autoevaluación de la Pestaña 3 (escala 0 a 10), revisando las explicaciones de cada ítem.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Estado global del simulador
+    const state = {
+      dark: false,
+      dist: "puntual",
+      sign: 1, // 1 = positiva, -1 = negativa
+      densityLevel: 2, // 1 = baja, 2 = media, 3 = alta
+      showArrows: true,
+      showTangent: false,
+      scene: "radial_vs_uniforme",
+      posLevel: 2,
+      showRefAxis: true
     };
 
-    document.getElementById("screen-game").classList.remove("active");
-    document.getElementById("screen-end").classList.add("active");
-    document.getElementById("hud").style.display = "none";
-    document.getElementById("progress-wrap").style.display = "none";
-
-    document.getElementById("end-student-info").textContent = `Grupo: ${studentGroup} | Estudiante(s): ${displayNames} (${displayEmails}) | Aciertos: ${correctCount}/10 | Tiempo: ${totalSeconds} s | Fecha: ${fechaStr}`;
-    document.getElementById("res-score").textContent = finalScore;
-    document.getElementById("res-err1").textContent = errorsByBlock[1];
-    document.getElementById("res-err2").textContent = errorsByBlock[2];
-    document.getElementById("res-err3").textContent = errorsByBlock[3];
-
-    sendResultsToSheets(finalScore, errorsByBlock, totalSeconds);
-  }
-
-  function downloadResultPNG() {
-    if (!lastResultData) return;
-    const d = lastResultData;
-    const c = document.createElement("canvas");
-    c.width = 920;
-    c.height = 770;
-    const ctx = c.getContext("2d");
-
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 0, c.width, c.height);
-
-    ctx.fillStyle = "#1e293b";
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(24, 24, c.width - 48, c.height - 48, 16);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText("Comprobante — Campo Eléctrico y Líneas de Campo", 52, 74);
-
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "15px sans-serif";
-    ctx.fillText(`Fecha y hora: ${d.fechaStr}   |   Tiempo empleado: ${d.totalSeconds} s`, 52, 102);
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 18px sans-serif";
-    ctx.fillText(`Estudiante(s): ${d.displayNames}   |   Grupo: ${d.group}`, 52, 142);
-    ctx.font = "15px sans-serif";
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fillText(`Correo(s) Classroom: ${d.displayEmails}`, 52, 168);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.roundRect(52, 190, c.width - 104, 86, 12);
-    ctx.fill();
-
-    ctx.fillStyle = "#22c55e";
-    ctx.font = "bold 36px sans-serif";
-    ctx.fillText(`${d.score} / 100 pts`, 76, 244);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "16px sans-serif";
-    ctx.fillText(`Aciertos: ${d.correctCount}/10   •   Errores B1: ${d.errorsByBlock[1]}   •   Errores B2: ${d.errorsByBlock[2]}   •   Errores B3: ${d.errorsByBlock[3]}`, 310, 238);
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 17px sans-serif";
-    ctx.fillText("Resumen por problema:", 52, 314);
-
-    let y = 346;
-    d.itemSummaries.forEach(item => {
-      ctx.fillStyle = item.ok ? "#22c55e" : "#f43f5e";
-      ctx.font = "bold 15px sans-serif";
-      const statusSymbol = item.ok ? "✓" : "✕";
-      const shortAns = item.userText.length > 78 ? item.userText.slice(0, 75) + "..." : item.userText;
-      ctx.fillText(`${statusSymbol} P${item.num}:`, 52, y);
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "14px sans-serif";
-      ctx.fillText(shortAns, 105, y);
-      y += 36;
-    });
-
-    const link = document.createElement("a");
-    const safeName = d.displayNames.replace(/[^a-zA-Z0-9_-]/g, "_");
-    link.download = `Resultado_Campo_Electrico_${safeName}.png`;
-    link.href = c.toDataURL("image/png");
-    link.click();
-  }
-
-  function sendResultsToSheets(finalScore, errorsByBlock, totalSeconds) {
-    const statusEl = document.getElementById("send-status");
-    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PEGAR_AQUI")) {
-      statusEl.innerHTML = "⚠️ <strong>Modo prueba local:</strong> Aún no has pegado la URL de Google Apps Script en el código HTML, por lo que los datos no se enviaron a la planilla.";
-      return;
-    }
-
-    const payload = {
-      grupo: studentGroup,
-      estudiante: studentName,
-      email: studentEmail,
-      estudiante2: student2Name,
-      email2: student2Email,
-      puntaje: finalScore,
-      errores_n1: errorsByBlock[1],
-      errores_n2: errorsByBlock[2],
-      errores_n3: errorsByBlock[3],
-      tiempo_seg: totalSeconds
-    };
-
-    fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    })
-    .then(() => {
-      statusEl.innerHTML = "✅ <strong>¡Resultados enviados!</strong> Tu puntaje sobre 100 se registró en la planilla y en Google Classroom.";
-    })
-    .catch(() => {
-      statusEl.innerHTML = "❌ Hubo un problema de conexión al enviar. Descarga el comprobante en PNG o PDF para mostrarle al docente.";
-    });
-  }
-
-  // =========================================================================
-  // FUNCIONES AUXILIARES DE DIBUJO EN CANVAS
-  // =========================================================================
-  function drawArrow(ctx, x1, y1, x2, y2, color = "#38bdf8", width = 2.5) {
-    const headlen = 10;
-    const angle = Math.atan2(y2 - y1, x2 - x1);
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
-    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function drawCharge(ctx, x, y, label, symbol, r = 22) {
-    const isPos = symbol === "+";
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = isPos ? "#ef4444" : "#3b82f6";
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "#f8fafc";
-    ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 20px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(symbol, x, y);
-
-    if (label) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "bold 14px sans-serif";
-      ctx.fillText(label, x, y + r + 16);
-    }
-  }
-
-  function drawUniformFieldWithCharge(ctx, dir, label, sym) {
-    for (let y = 40; y <= 190; y += 37) {
-      drawArrow(ctx, 120, y, 620, y, "rgba(56, 189, 248, 0.35)", 2);
-    }
-    ctx.fillStyle = "#38bdf8";
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Campo eléctrico E (hacia la derecha)", 370, 22);
-    drawCharge(ctx, 370, 115, label, sym, 24);
-  }
-
-  function drawTestChargeComparison(ctx) {
-    drawCharge(ctx, 180, 115, "+Q (Fuente)", "+", 26);
-    ctx.strokeStyle = "#64748b";
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.moveTo(210, 115);
-    ctx.lineTo(500, 115);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.beginPath();
-    ctx.arc(500, 115, 8, 0, Math.PI * 2);
-    ctx.fillStyle = "#fbbf24";
-    ctx.fill();
-
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Punto P", 500, 92);
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "14px sans-serif";
-    ctx.fillText("Caso 1: q₀ = +2 μC  →  Caso 2: q₀' = +6 μC", 500, 152);
-  }
-
-  function drawRadialNegative(ctx) {
-    const cx = 190, cy = 115;
-    drawCharge(ctx, cx, cy, "−Q", "−", 24);
-    ctx.strokeStyle = "#64748b";
-    ctx.beginPath();
-    ctx.moveTo(cx + 25, cy);
-    ctx.lineTo(620, cy);
-    ctx.stroke();
-
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 14px sans-serif";
-    ctx.textAlign = "center";
-    ctx.beginPath(); ctx.arc(370, cy, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText("A (r = d)", 370, cy - 16);
-
-    ctx.beginPath(); ctx.arc(550, cy, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText("B (r = 2d)", 550, cy - 16);
-  }
-
-  function drawDipoleAsymmetric(ctx) {
-    const ax = 240, bx = 500, cy = 115;
-    const curves = [-75, -45, -20, 20, 45, 75];
-    curves.forEach(offset => {
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(ax, cy);
-      ctx.quadraticCurveTo((ax + bx) / 2, cy + offset * 1.4, bx, cy);
-      ctx.stroke();
-      const midX = (ax + bx) / 2;
-      const midY = cy + offset * 0.7;
-      drawArrow(ctx, midX - 6, midY, midX + 6, midY, "#38bdf8", 2);
-    });
-
-    const freeAngles = [Math.PI * 0.65, Math.PI * 0.85, Math.PI, -Math.PI * 0.85, -Math.PI * 0.65, Math.PI * 0.5];
-    freeAngles.forEach(ang => {
-      const ex = ax + Math.cos(ang) * 105;
-      const ey = cy + Math.sin(ang) * 95;
-      drawArrow(ctx, ax, cy, ex, ey, "#38bdf8", 1.8);
-    });
-
-    drawCharge(ctx, ax, cy, "Carga A", "+", 22);
-    drawCharge(ctx, bx, cy, "Carga B", "−", 22);
-  }
-
-  function drawConvergingLines(ctx) {
-    const yOffsets = [-60, -30, 0, 30, 60];
-    yOffsets.forEach(off => {
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(150, 115 + off * 0.45);
-      ctx.quadraticCurveTo(370, 115 + off * 0.8, 600, 115 + off * 1.55);
-      ctx.stroke();
-      drawArrow(ctx, 365, 115 + off * 0.78, 380, 115 + off * 0.82, "#38bdf8", 2);
-    });
-
-    const pts = [
-      { x: 190, y: 115, lbl: "1" },
-      { x: 370, y: 115, lbl: "2" },
-      { x: 560, y: 115, lbl: "3" }
+    const INQUIRY_T1 = [
+      {
+        id: "q1_t1",
+        q: "1. Al cambiar una distribución (puntual, hilo, plano o esfera) de positiva a negativa, ¿qué ocurre con el sentido de las líneas de campo?",
+        opts: [
+          "Se invierte: pasan de salir o alejarse de la distribución a orientarse hacia ella (entrantes).",
+          "Se mantiene igual, porque el sentido de las líneas no depende del signo de la distribución.",
+          "Las líneas desaparecen por completo cuando la distribución es negativa.",
+          "Las líneas pasan a formar círculos cerrados alrededor de la distribución."
+        ],
+        ans: 0,
+        exp: "Cualitativamente, las líneas de campo se orientan saliendo de distribuciones positivas y entrando o dirigiéndose hacia distribuciones negativas."
+      },
+      {
+        id: "q2_t1",
+        q: "2. En la distribución en plano (vista de canto), ¿cómo se disponen las líneas de campo en la zona central alejada de los bordes?",
+        opts: [
+          "Rectas paralelas entre sí y perpendiculares al plano, con igual separación relativa.",
+          "Curvas cerradas que rodean el plano de arriba hacia abajo.",
+          "Radialmente desde un único punto central del plano.",
+          "Inclinadas a 45° formando un patrón en zigzag."
+        ],
+        ans: 0,
+        exp: "En un plano extenso visto de canto, las líneas de campo se representan como rectas paralelas perpendiculares al plano, separadas de manera uniforme en la región central."
+      },
+      {
+        id: "q3_t1",
+        q: "3. Cuando activás la tangente geométrica sobre una línea curva o radial, ¿qué representa esa recta respecto a la línea?",
+        opts: [
+          "La orientación tangencial local de la línea de campo en ese punto.",
+          "La trayectoria obligatoria que seguirá cualquier objeto cercano.",
+          "Una línea que corta perpendicularmente a todas las demás líneas.",
+          "El borde físico de la distribución de carga."
+        ],
+        ans: 0,
+        exp: "En cada punto de una línea de campo, la recta tangente indica la dirección local de la línea en ese lugar."
+      }
     ];
-    pts.forEach(p => {
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 15px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`Punto ${p.lbl}`, p.x, p.y - 16);
-    });
-  }
 
-  function drawCurvedTangent(ctx) {
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(160, 180);
-    ctx.quadraticCurveTo(370, 30, 580, 180);
-    ctx.stroke();
-    drawArrow(ctx, 250, 122, 265, 114, "#38bdf8", 2.5);
-    drawArrow(ctx, 480, 114, 495, 122, "#38bdf8", 2.5);
+    const INQUIRY_T2 = [
+      {
+        id: "q1_t2",
+        q: "1. En una carga puntual o esfera con líneas radiales, ¿qué se observa al alejarse del centro en el plano del dibujo?",
+        opts: [
+          "Las líneas se van separando entre sí, disminuyendo su densidad espacial relativa.",
+          "Las líneas se juntan cada vez más a medida que aumenta la distancia al centro.",
+          "Las líneas se vuelven paralelas y equidistantes en todo el espacio.",
+          "Las líneas cambian de sentido al pasar la mitad del lienzo."
+        ],
+        ans: 0,
+        exp: "Al alejarse radialmente de una carga puntual o esfera, las líneas divergentes ocupan un contorno mayor y quedan más separadas entre sí."
+      },
+      {
+        id: "q2_t2",
+        q: "2. ¿Por qué dos líneas de campo eléctrico nunca pueden cortarse entre sí?",
+        opts: [
+          "Porque en el punto de corte habría dos orientaciones distintas al mismo tiempo para el campo.",
+          "Porque las líneas de campo se repelen como imanes de igual polo.",
+          "Porque las líneas solo existen en pares paralelos.",
+          "Porque el corte ocurre solo si la distribución es neutra."
+        ],
+        ans: 0,
+        exp: "Si dos líneas se cruzaran en un punto, quedarían definidas dos orientaciones diferentes en un mismo lugar, lo cual es incompatible con la unicidad del campo en el punto."
+      }
+    ];
 
-    const mx = 370, my = 105;
-    ctx.fillStyle = "#fbbf24";
-    ctx.beginPath(); ctx.arc(mx, my, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("M", mx, my - 15);
+    const EVAL_BANK = [
+      {
+        q: "1. Respecto a una distribución puntual positiva, las líneas de campo se representan como:",
+        opts: [
+          "Rectas radiales que salen hacia afuera de la carga.",
+          "Rectas radiales que entran hacia el centro de la carga.",
+          "Líneas paralelas horizontales en todo el espacio.",
+          "Circunferencias concéntricas cerradas centradas en la carga."
+        ],
+        ans: 0,
+        exp: "Una carga puntual positiva presenta líneas radiales salientes que se abren al alejarse."
+      },
+      {
+        q: "2. En la vista transversal de un hilo cargado, las líneas de campo en un plano perpendicular al hilo se disponen:",
+        opts: [
+          "Radialmente alrededor del eje del hilo, saliendo si es positivo o entrando si es negativo.",
+          "Únicamente paralelas al eje longitudinal del hilo.",
+          "Formando espirales cerradas alrededor del hilo.",
+          "Concentradas solo en un lado del hilo."
+        ],
+        ans: 0,
+        exp: "Por simetría cilíndrica, en una sección transversal las líneas parten o llegan radialmente respecto al hilo."
+      },
+      {
+        q: "3. ¿Qué caracteriza cualitativamente el trazado de líneas de campo frente a un plano cargado (lejos de los bordes)?",
+        opts: [
+          "Líneas rectas paralelas entre sí y perpendiculares al plano.",
+          "Líneas que convergen en un solo punto frente al plano.",
+          "Líneas curvas que siempre regresan al mismo punto del plano.",
+          "Ausencia de líneas a ambos lados del plano."
+        ],
+        ans: 0,
+        exp: "Frente a un plano cargado, las líneas de campo son rectas paralelas perpendiculares a la superficie del plano."
+      },
+      {
+        q: "4. En el modelo de una esfera conductora cargada en equilibrio electrostático, ¿cómo se ven las líneas de campo en su interior?",
+        opts: [
+          "No hay líneas de campo en el interior; las líneas se observan en el exterior.",
+          "Hay líneas muy juntas cruzando todo el interior en diagonal.",
+          "Las líneas forman remolinos cerrados dentro de la esfera.",
+          "Las líneas entran por un lado y salen por el otro atravesando el centro."
+        ],
+        ans: 0,
+        exp: "En una esfera conductora en equilibrio electrostático, no existen líneas de campo en su interior; el campo se manifiesta exteriormente."
+      },
+      {
+        q: "5. Al comparar una zona donde las líneas de campo están más próximas entre sí con otra donde están más separadas, cualitativamente:",
+        opts: [
+          "Donde las líneas están más juntas hay mayor densidad de líneas de campo.",
+          "Donde las líneas están más separadas hay mayor densidad de líneas de campo.",
+          "La densidad de líneas es siempre igual en cualquier región del dibujo.",
+          "La proximidad de las líneas indica el signo de la carga."
+        ],
+        ans: 0,
+        exp: "Una menor separación entre líneas contiguas corresponde a una mayor densidad espacial de líneas de campo."
+      },
+      {
+        q: "6. En este simulador previo al análisis cuantitativo, ¿qué aspecto se estudia de las líneas de campo?",
+        opts: [
+          "Su geometría, sentido, simetría, densidad espacial relativa y regla de no cruce.",
+          "El cálculo de fuerzas sobre cargas colocadas en el campo y módulos numéricos.",
+          "La velocidad de partículas cargadas aceleradas en un circuito.",
+          "La relación cuantitativa entre potencial y trabajo mecánico."
+        ],
+        ans: 0,
+        exp: "El propósito del simulador es el análisis cualitativo de las líneas de campo eléctrico en distribuciones básicas."
+      }
+    ];
 
-    drawArrow(ctx, mx, my, mx + 75, my, "#22c55e", 2.5);
-    ctx.fillStyle = "#22c55e"; ctx.fillText("A", mx + 86, my + 4);
+    let activeEvalQuestions = [];
+    const answeredState = {};
 
-    drawArrow(ctx, mx, my, mx, my + 65, "#f59e0b", 2.5);
-    ctx.fillStyle = "#f59e0b"; ctx.fillText("B", mx, my + 80);
-
-    drawArrow(ctx, mx, my, mx - 75, my, "#f43f5e", 2.5);
-    ctx.fillStyle = "#f43f5e"; ctx.fillText("C", mx - 88, my + 4);
-
-    drawArrow(ctx, mx, my, mx + 45, my - 55, "#a855f7", 2.5);
-    ctx.fillStyle = "#a855f7"; ctx.fillText("D", mx + 55, my - 60);
-  }
-
-  function drawCrossingImpossible(ctx) {
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(220, 50); ctx.lineTo(520, 180); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(220, 180); ctx.lineTo(520, 50); ctx.stroke();
-    drawArrow(ctx, 290, 80, 310, 89, "#38bdf8", 2);
-    drawArrow(ctx, 290, 150, 310, 141, "#38bdf8", 2);
-
-    ctx.fillStyle = "#f43f5e";
-    ctx.beginPath(); ctx.arc(370, 115, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Punto P (¿E₁ o E₂?)", 370, 32);
-  }
-
-  function drawTwoEqualPosMidpoint(ctx) {
-    drawCharge(ctx, 200, 115, "+Q", "+", 24);
-    drawCharge(ctx, 540, 115, "+Q", "+", 24);
-    ctx.strokeStyle = "#64748b";
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(228, 115); ctx.lineTo(512, 115); ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = "#fbbf24";
-    ctx.beginPath(); ctx.arc(370, 115, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Punto medio M", 370, 92);
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "13px sans-serif";
-    ctx.fillText("d", 285, 134);
-    ctx.fillText("d", 455, 134);
-  }
-
-  function drawParallelPlates(ctx) {
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(180, 30, 14, 170);
-    ctx.fillStyle = "#3b82f6";
-    ctx.fillRect(546, 30, 14, 170);
-
-    for (let y = 48; y <= 185; y += 34) {
-      drawArrow(ctx, 202, y, 538, y, "#38bdf8", 2);
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
-    drawCharge(ctx, 320, 116, "+q", "+", 16);
-  }
 
-  function drawEquilateralDipole(ctx) {
-    const px = 370, py = 45;
-    const lx = 260, ly = 180;
-    const rx = 480, ry = 180;
+    function buildShuffledEvaluation() {
+      activeEvalQuestions = EVAL_BANK.map((item, idx) => {
+        const tagged = item.opts.map((text, i) => ({
+          text,
+          isCorrect: i === item.ans
+        }));
+        const mixed = shuffleArray(tagged);
+        return {
+          id: "eval_" + idx,
+          q: item.q,
+          opts: mixed.map(m => m.text),
+          ans: mixed.findIndex(m => m.isCorrect),
+          exp: item.exp
+        };
+      });
+    }
 
-    ctx.strokeStyle = "#64748b";
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(lx, ly);
-    ctx.lineTo(rx, ry);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.setLineDash([]);
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("btn-theme").textContent = state.dark ? "☀️ Modo claro" : "🌙 Modo oscuro";
+      drawTab1();
+      drawTab2();
+    }
 
-    ctx.fillStyle = "#fbbf24";
-    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Vértice P", px, py - 14);
+    function openGuide() {
+      document.getElementById("guide-modal").classList.add("open");
+    }
 
-    drawCharge(ctx, lx, ly, "+q", "+", 20);
-    drawCharge(ctx, rx, ry, "−q", "−", 20);
-  }
-</script>
+    function closeGuide() {
+      document.getElementById("guide-modal").classList.remove("open");
+    }
+
+    function switchTab(tabNum) {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById("tab-btn-" + i).classList.toggle("active", i === tabNum);
+        document.getElementById("tab-" + i).classList.toggle("active", i === tabNum);
+      }
+      if (tabNum === 1) drawTab1();
+      if (tabNum === 2) drawTab2();
+    }
+
+    function setSign(s) {
+      state.sign = s;
+      document.getElementById("btn-sign-pos").classList.toggle("primary", s === 1);
+      document.getElementById("btn-sign-neg").classList.toggle("primary", s === -1);
+      document.getElementById("sign-readout").textContent = s === 1 ? "Positiva (+)" : "Negativa (−)";
+      updateTab1();
+    }
+
+    function getCSS(varName) {
+      return getComputedStyle(document.body).getPropertyValue(varName).trim();
+    }
+
+    function drawArrowHead(ctx, x, y, angle, color, size = 9) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(size, 0);
+      ctx.lineTo(-size * 0.7, -size * 0.55);
+      ctx.lineTo(-size * 0.7, size * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSymbolLabel(ctx, text, x, y, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = "bold italic 17px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function updateTab1() {
+      state.dist = document.getElementById("dist-select").value;
+      state.densityLevel = parseInt(document.getElementById("density-slider").value, 10);
+      state.showArrows = document.getElementById("chk-arrows").checked;
+      state.showTangent = document.getElementById("chk-tangent").checked;
+
+      const labels = { 1: "Baja", 2: "Media", 3: "Alta" };
+      document.getElementById("density-readout").textContent = labels[state.densityLevel];
+
+      const signWord = state.sign === 1 ? "positiva" : "negativa";
+      const senseWord = state.sign === 1
+        ? "hacia afuera (alejándose de la distribución)"
+        : "hacia adentro (acercándose a la distribución)";
+
+      const infoMap = {
+        puntual: `<strong>Carga puntual (${signWord}):</strong> Las líneas son rectas radiales que parten del centro y se separan al alejarse. Su sentido es ${senseWord}.`,
+        hilo: `<strong>Hilo cargado en vista transversal (${signWord}):</strong> El círculo central representa el corte del hilo; las líneas se disponen radialmente en el plano perpendicular con sentido ${senseWord}.`,
+        plano: `<strong>Plano cargado en vista de canto (${signWord}):</strong> La franja vertical representa el plano visto de canto; las líneas son rectas paralelas perpendiculares al plano, orientadas ${senseWord}.`,
+        esfera: `<strong>Esfera cargada en corte transversal (${signWord}):</strong> En el exterior las líneas son radiales y se orientan ${senseWord}; en el interior de una esfera conductora en equilibrio no se trazan líneas.`
+      };
+
+      document.getElementById("t1-description").innerHTML = infoMap[state.dist] +
+        `<ul><li><strong>No cruce:</strong> Ninguna línea corta a otra.</li><li><strong>Tangencia:</strong> Una recta tangente indica la orientación local de la línea.</li></ul>`;
+
+      drawTab1();
+    }
+
+    function drawTab1() {
+      const canvas = document.getElementById("canvas-t1");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      const bg = getCSS("--canvas-bg");
+      const grid = getCSS("--grid-line");
+      const lineCol = getCSS("--line-color");
+      const tangCol = getCSS("--tangent-color");
+      const posCol = getCSS("--pos");
+      const negCol = getCSS("--neg");
+      const chargeCol = state.sign === 1 ? posCol : negCol;
+      const symText = state.sign === 1 ? "+Q" : "−Q";
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Cuadrícula sutil de referencia espacial
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      for (let x = 40; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 40; y < h; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const counts = { 1: 8, 2: 12, 3: 16 };
+      const nLines = counts[state.densityLevel];
+
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2;
+
+      if (state.dist === "puntual" || state.dist === "hilo") {
+        const rStart = state.dist === "puntual" ? 18 : 26;
+        const rEnd = 185;
+        for (let i = 0; i < nLines; i++) {
+          const ang = (i * 2 * Math.PI) / nLines;
+          const x1 = cx + rStart * Math.cos(ang);
+          const y1 = cy + rStart * Math.sin(ang);
+          const x2 = cx + rEnd * Math.cos(ang);
+          const y2 = cy + rEnd * Math.sin(ang);
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          if (state.showArrows) {
+            const rMid = (rStart + rEnd) * 0.56;
+            const mx = cx + rMid * Math.cos(ang);
+            const my = cy + rMid * Math.sin(ang);
+            const arrowAngle = state.sign === 1 ? ang : ang + Math.PI;
+            drawArrowHead(ctx, mx, my, arrowAngle, lineCol, 8);
+          }
+        }
+
+        if (state.dist === "puntual") {
+          ctx.fillStyle = chargeCol;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 12, 0, Math.PI * 2);
+          ctx.fill();
+          drawSymbolLabel(ctx, symText, cx, cy - 26, chargeCol);
+        } else {
+          ctx.fillStyle = chargeCol;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = bg;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          drawSymbolLabel(ctx, "hilo", cx, cy - 38, chargeCol);
+        }
+
+        if (state.showTangent) {
+          const angT = Math.PI / 4;
+          const rT = 135;
+          const tx = cx + rT * Math.cos(angT);
+          const ty = cy + rT * Math.sin(angT);
+          const tangAngle = angT + Math.PI / 2;
+          ctx.save();
+          ctx.strokeStyle = tangCol;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(tx - 45 * Math.cos(tangAngle), ty - 45 * Math.sin(tangAngle));
+          ctx.lineTo(tx + 45 * Math.cos(tangAngle), ty + 45 * Math.sin(tangAngle));
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = tangCol;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+          ctx.fill();
+          drawSymbolLabel(ctx, "P", tx + 16, ty - 14, tangCol);
+        }
+      } else if (state.dist === "plano") {
+        const planeX = cx;
+        const planeTop = 45;
+        const planeBot = h - 45;
+
+        // Líneas perpendiculares a izquierda y derecha
+        const yStep = (planeBot - planeTop - 30) / Math.max(1, nLines / 2 - 1);
+        const halfCount = Math.floor(nLines / 2);
+
+        for (let i = 0; i < halfCount; i++) {
+          const y = planeTop + 20 + (halfCount === 1 ? (planeBot - planeTop - 40) / 2 : (i * (planeBot - planeTop - 40)) / (halfCount - 1));
+
+          // Lado derecho
+          ctx.beginPath();
+          ctx.moveTo(planeX + 8, y);
+          ctx.lineTo(planeX + 225, y);
+          ctx.stroke();
+
+          if (state.showArrows) {
+            const arrAngR = state.sign === 1 ? 0 : Math.PI;
+            drawArrowHead(ctx, planeX + 125, y, arrAngR, lineCol, 8);
+          }
+
+          // Lado izquierdo
+          ctx.beginPath();
+          ctx.moveTo(planeX - 8, y);
+          ctx.lineTo(planeX - 225, y);
+          ctx.stroke();
+
+          if (state.showArrows) {
+            const arrAngL = state.sign === 1 ? Math.PI : 0;
+            drawArrowHead(ctx, planeX - 125, y, arrAngL, lineCol, 8);
+          }
+        }
+
+        // Plano visto de canto
+        ctx.fillStyle = chargeCol;
+        ctx.fillRect(planeX - 6, planeTop, 12, planeBot - planeTop);
+        drawSymbolLabel(ctx, "plano", planeX, planeTop - 18, chargeCol);
+
+        if (state.showTangent) {
+          const py = cy - 45;
+          const px = planeX + 125;
+          ctx.save();
+          ctx.strokeStyle = tangCol;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(px, py - 42);
+          ctx.lineTo(px, py + 42);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = tangCol;
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+          drawSymbolLabel(ctx, "P", px + 14, py - 14, tangCol);
+        }
+      } else if (state.dist === "esfera") {
+        const sphereR = 62;
+        const rEnd = 195;
+
+        for (let i = 0; i < nLines; i++) {
+          const ang = (i * 2 * Math.PI) / nLines;
+          const x1 = cx + sphereR * Math.cos(ang);
+          const y1 = cy + sphereR * Math.sin(ang);
+          const x2 = cx + rEnd * Math.cos(ang);
+          const y2 = cy + rEnd * Math.sin(ang);
+
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          if (state.showArrows) {
+            const rMid = (sphereR + rEnd) * 0.54;
+            const mx = cx + rMid * Math.cos(ang);
+            const my = cy + rMid * Math.sin(ang);
+            const arrowAngle = state.sign === 1 ? ang : ang + Math.PI;
+            drawArrowHead(ctx, mx, my, arrowAngle, lineCol, 8);
+          }
+        }
+
+        // Esfera dibujada como corte circular
+        ctx.fillStyle = state.sign === 1 ? "rgba(220, 38, 38, 0.16)" : "rgba(37, 99, 235, 0.16)";
+        ctx.strokeStyle = chargeCol;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, sphereR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawSymbolLabel(ctx, symText, cx, cy, chargeCol);
+
+        if (state.showTangent) {
+          const angT = -Math.PI / 5;
+          const rT = 135;
+          const tx = cx + rT * Math.cos(angT);
+          const ty = cy + rT * Math.sin(angT);
+          const tangAngle = angT + Math.PI / 2;
+          ctx.save();
+          ctx.strokeStyle = tangCol;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(tx - 45 * Math.cos(tangAngle), ty - 45 * Math.sin(tangAngle));
+          ctx.lineTo(tx + 45 * Math.cos(tangAngle), ty + 45 * Math.sin(tangAngle));
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = tangCol;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+          ctx.fill();
+          drawSymbolLabel(ctx, "P", tx + 16, ty - 12, tangCol);
+        }
+      }
+    }
+
+    function updateTab2() {
+      state.scene = document.getElementById("scene-select").value;
+      state.posLevel = parseInt(document.getElementById("pos-slider").value, 10);
+      state.showRefAxis = document.getElementById("chk-ref-axis").checked;
+
+      const posLabels = { 1: "Zona cercana / izquierda", 2: "Zona media", 3: "Zona alejada / derecha" };
+      document.getElementById("pos-readout").textContent = posLabels[state.posLevel];
+
+      const descMap = {
+        radial_vs_uniforme: "<strong>Divergencia radial frente a paralelismo:</strong> En una distribución radial (izquierda) las líneas se separan al alejarse del centro; frente a un plano (derecha) se mantienen paralelas entre sí.",
+        hilo_radial: "<strong>Simetría cilíndrica del hilo:</strong> En la vista transversal, las líneas son simétricas alrededor del hilo y se separan al aumentar la distancia radial.",
+        esfera_interior_exterior: "<strong>Esfera conductora en equilibrio:</strong> En el interior no hay líneas trazadas; en el exterior parten o llegan radialmente desde la superficie.",
+        no_cruce: "<strong>Regla de no cruce:</strong> Dos líneas de campo no pueden cortarse; en cada punto existe una única tangente local."
+      };
+
+      document.getElementById("t2-description").innerHTML = descMap[state.scene];
+      drawTab2();
+    }
+
+    function drawTab2() {
+      const canvas = document.getElementById("canvas-t2");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const bg = getCSS("--canvas-bg");
+      const lineCol = getCSS("--line-color");
+      const accentCol = getCSS("--accent");
+      const posCol = getCSS("--pos");
+      const errCol = getCSS("--err");
+      const mutedCol = getCSS("--muted");
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2;
+
+      if (state.scene === "radial_vs_uniforme") {
+        // Mitad izquierda: radial
+        const lx = 175;
+        const ly = h / 2;
+        const nRad = 12;
+        for (let i = 0; i < nRad; i++) {
+          const ang = (i * 2 * Math.PI) / nRad;
+          ctx.beginPath();
+          ctx.moveTo(lx + 14 * Math.cos(ang), ly + 14 * Math.sin(ang));
+          ctx.lineTo(lx + 135 * Math.cos(ang), ly + 135 * Math.sin(ang));
+          ctx.stroke();
+          drawArrowHead(ctx, lx + 85 * Math.cos(ang), ly + 85 * Math.sin(ang), ang, lineCol, 7);
+        }
+        ctx.fillStyle = posCol;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 10, 0, Math.PI * 2);
+        ctx.fill();
+        drawSymbolLabel(ctx, "+Q", lx, ly - 24, posCol);
+
+        // Línea divisoria central
+        ctx.save();
+        ctx.strokeStyle = mutedCol;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 24);
+        ctx.lineTo(w / 2, h - 24);
+        ctx.stroke();
+        ctx.restore();
+
+        // Mitad derecha: plano paralelo
+        const px = 435;
+        ctx.fillStyle = posCol;
+        ctx.fillRect(px - 5, 55, 10, h - 110);
+        drawSymbolLabel(ctx, "plano", px, 35, posCol);
+
+        for (let y = 85; y <= h - 85; y += 44) {
+          ctx.beginPath();
+          ctx.moveTo(px + 6, y);
+          ctx.lineTo(w - 45, y);
+          ctx.stroke();
+          drawArrowHead(ctx, px + 110, y, 0, lineCol, 7);
+        }
+
+        // Ventana de observación desplazable según posLevel
+        const winRadius = 26 + state.posLevel * 7;
+        const winX = state.posLevel === 1 ? lx + 55 : state.posLevel === 2 ? lx + 88 : 545;
+        const winY = ly;
+        ctx.save();
+        ctx.strokeStyle = accentCol;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(winX, winY, winRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (state.scene === "hilo_radial") {
+        const cx = w / 2;
+        const cy = h / 2;
+        const nLines = 14;
+        for (let i = 0; i < nLines; i++) {
+          const ang = (i * 2 * Math.PI) / nLines;
+          ctx.beginPath();
+          ctx.moveTo(cx + 24 * Math.cos(ang), cy + 24 * Math.sin(ang));
+          ctx.lineTo(cx + 185 * Math.cos(ang), cy + 185 * Math.sin(ang));
+          ctx.stroke();
+          drawArrowHead(ctx, cx + 115 * Math.cos(ang), cy + 115 * Math.sin(ang), ang, lineCol, 8);
+        }
+
+        if (state.showRefAxis) {
+          ctx.save();
+          ctx.strokeStyle = mutedCol;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(60, cy); ctx.lineTo(w - 60, cy);
+          ctx.moveTo(cx, 35); ctx.lineTo(cx, h - 35);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = posCol;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.fill();
+        drawSymbolLabel(ctx, "hilo", cx, cy - 36, posCol);
+
+        const rWin = 60 + state.posLevel * 35;
+        ctx.save();
+        ctx.strokeStyle = accentCol;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rWin, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (state.scene === "esfera_interior_exterior") {
+        const cx = w / 2;
+        const cy = h / 2;
+        const rSphere = 68;
+        const nLines = 12;
+
+        for (let i = 0; i < nLines; i++) {
+          const ang = (i * 2 * Math.PI) / nLines;
+          ctx.beginPath();
+          ctx.moveTo(cx + rSphere * Math.cos(ang), cy + rSphere * Math.sin(ang));
+          ctx.lineTo(cx + 195 * Math.cos(ang), cy + 195 * Math.sin(ang));
+          ctx.stroke();
+          drawArrowHead(ctx, cx + 130 * Math.cos(ang), cy + 130 * Math.sin(ang), ang, lineCol, 8);
+        }
+
+        ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+        ctx.strokeStyle = posCol;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rSphere, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        drawSymbolLabel(ctx, "esfera", cx, cy, posCol);
+      } else if (state.scene === "no_cruce") {
+        const cx = w / 2;
+        const cy = h / 2;
+
+        // Dos líneas que se acercan y se desvían sin cortarse
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(130, cy - 75);
+        ctx.quadraticCurveTo(cx, cy - 22, w - 130, cy - 85);
+        ctx.stroke();
+        drawArrowHead(ctx, cx + 80, cy - 52, -0.18, lineCol, 8);
+
+        ctx.beginPath();
+        ctx.moveTo(130, cy + 75);
+        ctx.quadraticCurveTo(cx, cy + 22, w - 130, cy + 85);
+        ctx.stroke();
+        drawArrowHead(ctx, cx + 80, cy + 52, 0.18, lineCol, 8);
+
+        // Marca punteada del cruce hipotético descartado
+        ctx.save();
+        ctx.strokeStyle = errCol;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 55, cy - 55);
+        ctx.lineTo(cx + 55, cy + 55);
+        ctx.moveTo(cx - 55, cy + 55);
+        ctx.lineTo(cx + 55, cy - 55);
+        ctx.stroke();
+        ctx.restore();
+        drawSymbolLabel(ctx, "×", cx, cy, errCol);
+      }
+    }
+
+    function renderInquiryList(containerId, questions, isEval) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      questions.forEach((item, qIndex) => {
+        const box = document.createElement("div");
+        box.className = "question-box";
+
+        const title = document.createElement("p");
+        title.className = "q-title";
+        title.textContent = item.q;
+        box.appendChild(title);
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "options-list";
+
+        const fb = document.createElement("div");
+        fb.className = "feedback-box";
+        fb.id = "fb_" + item.id;
+
+        item.opts.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-choice";
+          btn.textContent = optText;
+          btn.onclick = () => {
+            if (answeredState[item.id] !== undefined) return;
+            answeredState[item.id] = optIdx;
+
+            const allBtns = optsWrap.querySelectorAll("button");
+            allBtns.forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.ans) b.classList.add("correct-pick");
+              if (i === optIdx && optIdx !== item.ans) b.classList.add("wrong-pick");
+            });
+
+            const isRight = optIdx === item.ans;
+            fb.className = "feedback-box show " + (isRight ? "ok" : "err");
+            fb.innerHTML = (isRight ? "<strong>✓ Correcto.</strong> " : "<strong>✕ Revisemos la idea clave.</strong> ") + item.exp;
+
+            if (isEval) updateEvalScore();
+          };
+          optsWrap.appendChild(btn);
+        });
+
+        box.appendChild(optsWrap);
+        box.appendChild(fb);
+        container.appendChild(box);
+
+        if (qIndex < questions.length - 1) {
+          const hr = document.createElement("hr");
+          hr.className = "question-separator";
+          container.appendChild(hr);
+        }
+      });
+    }
+
+    function updateEvalScore() {
+      let correct = 0;
+      let answered = 0;
+      activeEvalQuestions.forEach(item => {
+        if (answeredState[item.id] !== undefined) {
+          answered++;
+          if (answeredState[item.id] === item.ans) correct++;
+        }
+      });
+      const scoreOutOf10 = ((correct / activeEvalQuestions.length) * 10).toFixed(1).replace(".", ",");
+      document.getElementById("eval-score").textContent = scoreOutOf10;
+      document.getElementById("eval-progress").textContent = `Respondidas: ${answered} de ${activeEvalQuestions.length} preguntas`;
+    }
+
+    function resetEvaluation() {
+      activeEvalQuestions.forEach(item => {
+        delete answeredState[item.id];
+      });
+      buildShuffledEvaluation();
+      renderInquiryList("eval-questions", activeEvalQuestions, true);
+      updateEvalScore();
+    }
+
+    // Inicialización
+    renderInquiryList("t1-questions", INQUIRY_T1, false);
+    renderInquiryList("t2-questions", INQUIRY_T2, false);
+    buildShuffledEvaluation();
+    renderInquiryList("eval-questions", activeEvalQuestions, true);
+    updateTab1();
+    updateTab2();
+  </script>
 </body>
 </html>
